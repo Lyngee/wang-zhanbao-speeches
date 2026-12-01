@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="王占宝汉开时期公开发言资料库：时间、学校、主题与可追溯的来源。"><meta name="theme-color" content="#002FA7"><title>王占宝公开发言集 · 王占宝</title><link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="app.js"></script></head>
+<body>
+<a class="skip" href="#main">跳至档案内容</a>
+<aside class="sidebar">
+<a class="brand" href="#"><img class="brand-logo" src="hankai-logo.png" alt="汉开教育 Hankai Education"><span class="brand-name">王占宝公开发言集<small>HANKAI SPEECH ARCHIVE</small></span></a>
+<div class="side-label">资料库 / LIBRARY</div>
+<nav id="nav" aria-label="主导航">
+<button data-view="archive" class="nav-item active"><span>▤</span>全部档案 <b id="nav-count">102</b></button>
+<button data-view="topics" class="nav-item"><span>◈</span>主题索引</button>
+<button data-view="saved" class="nav-item"><span>☆</span>我的收藏 <b id="saved-count">0</b></button>
+<button data-view="coverage" class="nav-item"><span>◷</span>收录进度</button>
+</nav>
+<div class="side-label">按学校浏览</div><div id="school-nav" class="school-nav"></div>
+<div class="side-bottom"><div class="live-dot"></div> 档案持续整理中<p>明辨不惑，力行有品</p><small>更新核对 · 2026.12.02</small></div>
+</aside>
+<div class="shell">
+<header class="topbar"><div class="breadcrumb">汉开教育 <span>/</span> 公开发言资料库</div><div class="top-actions"><button id="export" class="quiet">↓ 导出备份</button><button id="add" class="primary">＋ 新增档案</button></div></header>
+<main id="main">
+<section class="hero"><div class="hero-text"><div class="eyebrow">THE WORDS, THE IDEAS, THE JOURNEY</div><h1>在言语之间，<br>读懂教育的<span>生长。</span></h1><p>王占宝 · 汉开时期公开发言资料库</p><div class="hero-caption">72篇公开文本，按时间重读，循主题寻访。</div><div class="downloads"><a href="speeches.pdf" download>下载发言集 PDF</a><a href="analysis.pdf" download>下载独立分析</a><a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></div></div><div class="hero-art" aria-hidden="true"><div class="art-label">思考 · 实践 · 生长</div><div class="arch arch-one"></div><div class="arch arch-two"></div><div class="arch arch-three"></div><div class="art-word">言</div><div class="art-bottom">从大汉走来<br>向世界盛开</div></div></section>
+<section class="stats" id="stats" aria-label="收录概况"></section>
+<section id="archive-panel">
+<div class="section-heading"><div><span class="eyebrow">COLLECTION</span><h2 id="list-title">全部档案</h2></div><p id="result-count" aria-live="polite"></p></div>
+<div class="toolbar"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索全文、标题、场合或笔记…" aria-label="搜索档案"><kbd>/</kbd></label><select id="sort" aria-label="排序"><option value="new">时间：由近及远</option><option value="old">时间：由远及近</option></select></div>
+<div class="filters"><select id="year" aria-label="筛选年份"><option value="">全部年份</option></select><select id="school" aria-label="筛选学校"><option value="">全部学校</option></select><select id="kind" aria-label="筛选材料类型"><option value="">全部材料类型</option></select><select id="scope" aria-label="筛选收录范围"><option value="">全部范围</option><option>汉开发言</option><option>校外发言</option><option>署名文章</option></select><button id="reset" class="text-button">重置筛选</button><button id="csv" class="text-button push">导出当前结果 ↗</button></div>
+<div id="active-topic"></div><div id="records" class="records"></div>
+</section>
+<section id="topics-panel" hidden><div class="section-heading"><div><span class="eyebrow">IDEA INDEX</span><h2>沿着主题，读懂思想</h2></div></div><p class="section-intro">主题标签由整理者归纳，可点击进入对应档案。可打开每篇档案阅读已收录正文。</p><div class="topic-grid" id="topics-grid"></div></section>
+<section id="coverage-panel" hidden><div class="section-heading"><div><span class="eyebrow">WORK IN PROGRESS</span><h2>让每一条发言，有迹可循</h2></div></div><p class="section-intro">这里记录当前已找到的材料与明确的缺口。收录数量不代表历史发言总数。</p><div id="coverage-grid" class="coverage-grid"></div><div class="method-box"><h3>这份档案如何整理</h3><p>以一次发言为单位，保留来源与转载线索。发言日期和发布日分别注明；未确认日期不作推定。仅担任审核、推荐他人文章或出席活动的材料，不作为本人讲话。</p><h3>全文收录范围</h3><p>已收录72篇公开文本：59篇讲话与现场整理稿、7篇公开节录与交流记录、4篇署名文章、2篇重刊旧作。另列30条待补全文线索。节录与报道不等同于完整现场讲话。</p><p>正文来源核对截至2026年11月17日；网页与封面更新于2026年12月2日。保留原文语言与来源，删去广告、导航和招生信息。</p><a href="manuscript.md" download>下载可编辑全文稿</a></div><div class="backup-box"><div><h3>把整理成果留在自己手里</h3><p>新增记录、收藏和笔记仅保存在当前浏览器，不会同步到其他设备。定期导出JSON备份，换设备时可以导入恢复。</p></div><button id="import-button" class="outline">↑ 导入备份</button></div></section>
+<footer><span>王占宝公开发言集 <span class="dot">·</span> 王占宝</span><span>公开检索整理，非完整全集 <button id="method-link" class="text-button">查看收录说明 ↗</button></span></footer>
+</main></div>
+<dialog id="detail"><div id="detail-content"></div></dialog>
+<dialog id="editor"><form id="edit-form"><div class="modal-top"><span class="eyebrow">ARCHIVE RECORD</span><button type="button" class="close" data-close="editor" aria-label="关闭编辑">×</button></div><h2 id="editor-title">新增档案</h2><p class="subtle">补充一条可以追溯来源的公开发言。</p><input type="hidden" name="id"><label>标题 <input name="title" required maxlength="240"></label><div class="form-row"><label>发言时间 <input name="date" required placeholder="如：2024-05-06；具体日待核"></label><label>年份 <input name="year" required type="number" min="2016" max="2100"></label></div><div class="form-row"><label>学校 <select name="school"><option>南京汉开</option><option>深圳汉开</option><option>盐城汉开</option><option>淮安汉开</option><option>汉开教育集团</option></select></label><label>收录范围 <select name="scope"><option>汉开发言</option><option>校外发言</option><option>署名文章</option></select></label></div><div class="form-row"><label>材料类型 <select name="kind"><option>讲话正文</option><option>讲话节选</option><option>报道摘要</option><option>活动线索</option><option>署名文章</option></select></label><label>发言场合 <input name="occasion" required maxlength="240"></label></div><label>来源链接 <input name="url" type="url" required placeholder="https://…"></label><label>整理者概要 <textarea name="summary" rows="3" required maxlength="2000"></textarea></label><label>主题标签 <input name="tags" placeholder="用逗号分隔，例如：未来教育，以美成美" maxlength="300"></label><label>核实备注 <textarea name="note" rows="2" maxlength="2000" placeholder="发布日期、版本差异或尚待核实的内容"></textarea></label><label class="check-label"><input type="checkbox" name="uncertain"> 发言日期或题目尚待核实</label><p class="subtle">保存于当前浏览器。请通过“导出备份”保留整理成果。</p><div class="form-actions"><button type="button" class="outline" data-close="editor">取消</button><button class="primary" type="submit">保存档案</button></div></form></dialog>
+<input type="file" id="import-file" accept="application/json,.json" hidden><div id="toast" role="status"></div>
+</body></html>
