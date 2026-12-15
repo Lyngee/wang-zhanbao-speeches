@@ -20,12 +20,13 @@ const topics = [
  ['学校的本来与未来','从创办书院的初衷，到每一年的校庆。','school'],
  ['毕业与远行','写给即将离开校园、走向远方的学生。','boat']
 ];
-const nav = [['home','首页'],['library','发言文集'],['topics','思想主题'],['years','十年年谱'],['quotes','经典语录'],['books','教育著作'],['about','关于作者']];
+const nav=[['home','首页'],['library','发言文集'],['topics','主题'],['years','年谱'],['quotes','摘录'],['books','著作'],['about','关于作者']];
 const divisions = {'一':'讲话与现场整理稿','二':'节录与交流记录','三':'署名文章','四':'重刊旧作'};
 const artId = document.body.dataset.article;
 const base = artId ? (location.protocol==='file:'?'index.html':'./') : '';
 const brand = `<a class="brand" href="${base}#home" aria-label="汉开教育 · 王占宝公开发言集首页"><img src="hankai-logo.png" alt="漢開教育" width="144" height="48"></a>`;
 const shapes = {
+ menu:'M3 6h18M3 12h18M3 18h18',next:'M3 12h17m-6-6 6 6-6 6',
  book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
  search:'M17 17l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
@@ -56,8 +57,8 @@ const read=(key,defaultVal)=>{try{return JSON.parse(localStorage.getItem(key))??
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{tell('此浏览器无法保存数据，请先导出备份。');return false}};
 let personal=read(storeKey,{records:[],saved:[],notes:{}});
 if(!Array.isArray(personal.records)||!Array.isArray(personal.saved)||!personal.notes) personal={records:[],saved:[],notes:{}};
-let prefs=read('hka-reading-v3',{size:20,line:2}), progress=read('hka-positions-v3',{});
-let current, section='', query, results=[], timer, readerEvent, scrollTick, activeQuote=3;
+let prefs=read('hka-reading-v3',{size:20,line:1.85}), progress=read('hka-positions-v3',{});
+let current, section='', query, results=[], timer, readerEvent, scrollTick;
 const pop=$('#pop'), main=$('#main');
 const persist=()=>write(storeKey,personal);
 const isSaved=id=>personal.saved.includes(id);
@@ -80,6 +81,7 @@ const articleUrl=(r,params={})=>{
  const qs=new URLSearchParams(Object.entries(params).filter(([,v])=>v));
  return r.id+'.html'+(qs.size?'?'+qs:'');
 };
+
 const label=(r)=>r.date_type?.startsWith('发布')?'刊发':r.part==='四'?'原作':r.uncertain?'日期待核':'';
 const dateText=r=>r.date.replaceAll('-','.').replaceAll('\u00a0',' ');
 const cnDate=r=>r.date.replace(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/,(_,y,m,d)=>y+'年'+(m?+m+'月':'')+(d?+d+'日':''));
@@ -92,12 +94,68 @@ function mark(r,words=false){
  const txt=yes?'已收藏':'收藏';
  return `<button type="button" class="bookmark ${words?'words':''}" data-save="${esc(r.id)}" aria-pressed="${yes}" title="${yes?'取消收藏':'收藏'}" aria-label="${yes?'取消收藏':'收藏'}《${esc(r.title)}》">${icon('save',19)}${words?'<span>'+txt+'</span>':''}</button>`;
 }
+const sceneGroups=[
+ {name:'开学礼',match:/开学/,items:['sz-017','wx-052','wx-061']},
+ {name:'校庆',match:/校庆|建[校院].*周年/,items:['wx-004','wx-016','wx-038']},
+ {name:'毕业典礼',match:/毕业典礼/,items:['wx-002','wx-003','wx-024']}
+];
+const sceneOf=r=>sceneGroups.find(g=>g.match.test(r.occasion))?.name;
+const campus=[
+ ['nanjing','南京汉开书院'],['shenzhen','深圳市汉开数理高中'],['yancheng','盐城汉开书院']
+];
 function header(view){
- $('#header').innerHTML=`<div class="wrap headrow">${brand}
- <nav aria-label="主要栏目">${nav.map(([key,name])=>`<a href="${url(key)}" ${key===view?'aria-current="page"':''} aria-label="${name}"><span class="wide-name">${name}</span><span class="short-name">${name.slice(-2)}</span></a>`).join('')}</nav>
- <div class="head-tools"><button data-action="search" title="搜索文集" aria-label="搜索文集">${icon('search',21)}</button><i></i><a class="shelf" href="${url('shelf')}" ${view==='shelf'?'aria-current="page"':''}>${icon('save',19)}<span>我的书架</span></a></div></div>`;
- $('#footer').innerHTML=`<div class="wrap foot"><div><strong>${anthology}</strong><span>汉开教育　·　2016—2026</span></div><div><a href="${url('about')}">关于作者</a><a href="${url('books')}">教育著作</a><a href="${url('leads')}">待补线索</a><a href="speeches.pdf" download="王占宝公开发言集.pdf">下载文集</a><a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener">GitHub</a></div></div>`;
+ const entries=nav.map(([key,name])=>`<a href="${url(key)}"${key===view?' aria-current="page"':''}>${name}</a>`).join('');
+ $('#header').innerHTML=`<div class="wrap headrow">
+  ${brand}<nav id="global-nav" aria-label="主要栏目">${entries}</nav>
+  <div class="head-tools">
+    <button data-action="search" title="搜索文集" aria-label="搜索文集">${icon('search',21)}</button>
+    <a class="shelf" href="${url('shelf')}" aria-label="我的书架" ${view==='shelf'?'aria-current="page"':''}>${icon('save',19)}<span>我的书架</span></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="global-nav" aria-label="主菜单" data-action="menu">${icon('menu',23)}</button>
+  </div></div>`;
+ $('#footer').innerHTML=`<div class="wrap foot"><div><a href="${url('home')}"><strong>${anthology}</strong></a><span>汉开教育　·　明辨不惑，力行有品。</span></div>
+ <div><a href="${url('about')}">关于作者</a><a href="${url('books')}">教育著作</a><a href="${url('leads')}">待补线索</a><a href="speeches.pdf" download="王占宝公开发言集.pdf">下载文集</a>
+ <a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener">GitHub</a></div></div>`;
 }
+function toggleMenu(open){
+ const btn=$('.nav-toggle');
+ if(!btn)return;
+ btn.setAttribute('aria-expanded',open);
+ btn.innerHTML=icon(open?'close':'menu',23);
+ $('#global-nav').classList.toggle('shown',open);
+}
+function sceneSection({name,items}){
+ return `<section class="scene"><h2><a href="${url('library',{scene:name})}">${name}${icon('next',21)}</a></h2>
+ ${items.map(key=>{const r=original.get(key);return `<a class="scene-row" href="${articleUrl(r,{scene:name})}"><time>${r.year}</time><span>${esc(r.title)}</span></a>`}).join('')}</section>`;
+}
+function home(){
+ const lead=original.get('wx-025'),last=reads()[0];
+ const selected=['wx-001','hka-014','wx-043','wx-056','wx-064'].map(id=>original.get(id));
+ const leadUrl=articleUrl(lead,{from:'home'});
+ return `<div class="wrap edition">
+ <div class="nameplate">
+   <a class="volume-years" href="#years" aria-label="浏览 2016 至 2026 年年谱">2016<i></i>2026</a>
+   <h1>${anthology}</h1>
+   <div class="volume-actions"><a href="#library">共 ${book.length} 篇</a>
+    <a class="download" href="speeches.pdf" download="王占宝公开发言集.pdf" aria-label="下载文集 PDF" title="下载文集 PDF">${icon('download',18)} PDF</a></div>
+ </div>
+ <section class="frontpiece" aria-label="卷首选读">
+  <div class="front-copy"><div class="intro-label">卷首选读</div>
+   <blockquote><a href="${leadUrl}">怎样的人可谓人才，<br>怎样的人生可谓幸福？</a></blockquote>
+   <div class="speech-link"><a href="#about">王占宝</a><a href="${leadUrl}">《未来，我来！》${icon('next',22)}</a></div>
+   ${last?`<a class="resume-link" href="${articleUrl(last,{resume:1,from:'home'})}">${icon('book',16)}<span>继续阅读《${esc(last.title)}》</span></a>`:''}
+  </div>
+  <figure><a class="at-event" href="${leadUrl}" aria-label="阅读《未来，我来！》"><img src="wang-2024.jpg" alt="王占宝在南京汉开书院建校八周年纪念会上发言" fetchpriority="high"></a>
+   <figcaption><a href="${esc(sources.schoolTalk)}" target="_blank" rel="noreferrer">南京汉开书院建校八周年纪念会</a><time datetime="2024-05-06">2024 年 5 月 6 日</time></figcaption>
+  </figure>
+ </section>
+ <div class="scene-grid" role="group" aria-label="按场合阅读">${sceneGroups.map(sceneSection).join('')}</div>
+ <section class="varia">${heading('发言选读',more('全部 72 篇','#library'))}${selected.map(r=>catalogLine(r)).join('')}</section>
+ <section class="campuses">${heading('汉开校园',external('汉开教育官网','https://www.hankaiedu.com/'))}
+  <div class="school-images">${campus.map(([file,name])=>`<figure><img src="${file}.png" alt="${name}校园" width="364" height="310"><figcaption>${name}</figcaption></figure>`).join('')}</div>
+ </section></div>`;
+}
+
+
 function title(txt,desc='',side=''){
  return `<div class="pageheading"><div><h1>${esc(txt)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</div>${side}</div>`
 }
@@ -106,28 +164,15 @@ const more=(text,href)=>`<a class="more" href="${href}">${text}${icon('right',15
 const pdfButton=`<a class="btn soft" href="speeches.pdf" download="王占宝公开发言集.pdf">${icon('download',18)}下载文集 PDF</a>`;
 const chips=r=>r.tags.map(t=>`<a class="chip" href="${url('library',{topic:t})}">${esc(t)}</a>`).join('');
 const quotes=book.filter(r=>r.quoteOrder).sort((a,b)=>a.quoteOrder-b.quoteOrder);
-function quoteBox(){
- const r=quotes[activeQuote];
- return `<div class="quoteTop"><a class="side-title" href="#quotes">经典语录</a><div><button data-say="-1" aria-label="上一句">${icon('left',17)}</button><button data-say="1" aria-label="下一句">${icon('right',17)}</button></div></div>
- <div class="smallquote" aria-live="polite"><span class="qmark" aria-hidden="true">“</span><blockquote>${esc(r.summary)}</blockquote>
- <a href="${articleUrl(r,{quote:'1'})}" class="qsource">《${esc(r.title)}》</a><time>${metaDate(r)}</time></div>`
-}
-function home(){
- const last=reads()[0];
- const menu=`<a class="btn solid" href="${articleUrl(last||original.get('wx-001'),last?{resume:'1'}:{})}" ${last?'title="继续阅读《'+esc(last.title)+'》"':''}>${icon('book')}${last?'继续阅读':'开始阅读'}</a>${pdfButton}`;
- const featuredList=[59,58,57,56,53,48].map(n=>find(book[n-1].id));
- return `<section class="hero"><div class="wrap hero-in"><div class="overline">汉开教育 <b></b> 2016 — 2026</div>
- <h1>${anthology}<span aria-hidden="true" class="seal">漢開</span></h1>
- <p class="motto">明辨不惑，力行有品。</p>
- <div class="hero-actions">${menu}</div></div></section>
- ${authorStrip()}
- <div class="wrap homegrid"><section>${heading('发言选读',more('全部 72 篇','#library'))}
- <div class="reading-list">${featuredList.map(r=>row(r,'home')).join('')}</div>
- <a class="all-link" href="#library">浏览全部文集${icon('right',16)}</a></section>
- <aside class="homeaside"><section id="quote-window" class="quote-paper">${quoteBox()}</section>
- <section class="home-topics">${heading('思想主题',more('全部主题','#topics'))}
- <div class="home-taglist">${topics.map(([t,,sym])=>`<a href="${url('library',{topic:t})}">${icon(sym,18)}<span>${t}</span><small>${book.filter(r=>r.tags.includes(t)).length} 篇</small></a>`).join('')}</div></section>
- <a class="years-link" href="#years">${icon('calendar')} 按年份浏览 <span>2016 — 2026</span></a></aside></div>`;
+
+const humanTitle=t=>t.includes('——')?esc(t).replace('——','<wbr><span class="after-dash">——')+'</span>':esc(t);
+function catalogLine(r,q='',save=false){
+ const where=section==='library'?Object.fromEntries(query):{from:'home'};
+ const tokens=words(q),src=articleUrl(r,{...where,q}),occasion=r.id==='hka-014'?'深圳汉开第五届“种下一棵理想树”主题课程':r.occasion;
+ return `<article class="catalog-line${save?' with-save':''}"><a href="${src}"><time>${esc(dateText(r))}${label(r)?`<span class="date-label${label(r).length>2?' long-label':''}">${label(r)}</span>`:''}</time>
+ <h3>${tokens.length?color(r.title,tokens):humanTitle(r.title)}</h3>
+ <span class="context">${esc(occasion||r.school)}</span>
+ ${q?`<p class="snippet">${color(snippet(r,tokens),tokens)}</p>`:''}</a>${save?mark(r):''}</article>`;
 }
 
 const folded=s=>String(s).toLocaleLowerCase().replaceAll('漢','汉').replaceAll('開','开').replaceAll('書','书').replaceAll('學','学');
@@ -147,6 +192,7 @@ function snippet(r,tokens){
  return (i>22?'…':'')+t.slice(Math.max(0,i-22),i+55)+(i+55<t.length?'…':'');
 }
 function row(r,mode='',q=''){
+ if(mode==='list'&&r.text)return catalogLine(r,q,true);
  const tokens=words(q),src=articleUrl(r,{q}),resume=progress[r.id], a=mode==='home';
  const meta=`<div class="metadata"><span>${metaDate(r)}</span><i></i><span>${esc(r.school)}</span><i></i><span>${esc(r.kind)}</span>${mode==='shelf'&&resume?`<span class="readpct">已读 ${Math.round(resume.ratio*100)}%</span>`:''}</div>`;
  return `<article class="entry"><div class="entry-head"><h3><a href="${src}">${color(r.title,tokens)}</a></h3>${mark(r)}</div>
@@ -161,7 +207,7 @@ function options(values,selected,first=''){
 }
 const select=(name,values,label,defaultVal='')=>`<label class="select"><select name="${name}" aria-label="${label||'排序'}">${options(values,query.get(name)||defaultVal,label)}</select>${icon('down',15)}</label>`;
 const topicSelect=()=>select('topic',topics.map(a=>a[0]),'全部主题');
-const searchField=(what='搜索标题、全文、场合和笔记')=>`<label class="search-field">${icon('search',21)}<input type="search" name="q" aria-label="搜索档案" autocomplete="off" maxlength="100" placeholder="${what}" value="${esc(query.get('q'))}"></label>`;
+const searchField=(what='搜索篇名、场合或正文')=>`<label class="search-field">${icon('search',21)}<input type="search" name="q" aria-label="搜索档案" autocomplete="off" maxlength="100" placeholder="${what}" value="${esc(query.get('q'))}"></label>`;
 const empty=(s,action='')=>`<div class="empty"><h3>${s}</h3>${action}</div>`;
 const unique=vals=>[...new Set(vals.filter(Boolean))];
 function library(leads=false){
@@ -169,14 +215,14 @@ function library(leads=false){
  const years=unique(list.map(r=>r.year)).sort().reverse();
  const split=leads?more('返回发言文集','#library'):more('待补线索 · '+seed.filter(r=>!r.text).length+' 条','#leads');
  const heading=leads?title('待补线索','这些报道和活动记录尚缺可独立核对的发言正文。日期以现有线索为准。',split):
- title('发言文集','59 篇讲话与现场整理稿，7 篇节录与交流记录，4 篇署名文章，2 篇重刊旧作。',split);
+ title('发言文集','',more('编录说明','#about'));
  const sorting=[['new','时间由近及远'],['old','时间由远及近']];
  if(!leads)sorting.push(['book','按 PDF 目录']);
  return `<div class="wrap inner">${heading}
- <form id="filters" class="filters" role="search"><div class="search-bar">${searchField(leads?'搜索活动、报道与笔记':undefined)}${select('sort',sorting,'','new')}</div>
- <div class="filter-line">${leads?'':topicSelect()}${select('year',years,'全部年份') }${select('school',unique(list.map(r=>r.school)),'全部学校')}
+ <form id="filters" class="filters" role="search"><div class="search-bar">${searchField(leads?'搜索活动、报道与笔记':undefined)}${select('sort',sorting,'','new')}${leads?'':'<button type="button" class="expand-filters" data-action="filters" aria-expanded="false">筛选</button>'}</div>
+ <div class="filter-line${leads?' expanded':''}">${leads?'':select('scene',sceneGroups.map(g=>g.name),'全部场合')+topicSelect()}${select('year',years,'全部年份') }${select('school',unique(list.map(r=>r.school)),'全部学校')}
  ${leads?'':select('part',Object.entries(divisions),'全部分编')+select('kind',unique(list.map(r=>r.kind)),'材料类型')+select('scope',unique(list.map(r=>r.scope)),'全部范围')}
- ${leads?'':'<button type="button" class="expand-filters" data-action="filters" aria-expanded="false">更多筛选</button>'}
+ 
  <button type="button" class="clear" data-action="clear">重置</button></div></form>
  <div id="matches"></div></div>`;
 }
@@ -186,28 +232,29 @@ function renderResults(){
  const val=k=>query.get(k)||'',q=val('q'),tokens=words(q);
  const toggle=$('.expand-filters',filters);
  if(toggle){
-  const count=['school','part','kind','scope'].filter(k=>val(k)).length;
-  toggle.textContent=(toggle.getAttribute('aria-expanded')==='true'?'收起筛选':'更多筛选')+(count?' ('+count+')':'');
+  const count=['scene','topic','year','school','part','kind','scope'].filter(k=>val(k)).length;
+  toggle.textContent=(toggle.getAttribute('aria-expanded')==='true'?'收起':'筛选')+(count?' ('+count+')':'');
  }
  results=catalog().filter(r=>{
   if(leads?!!r.text:!r.text)return false;
   if(['kind','school','scope','year','part'].some(k=>val(k)&&r[k]!==val(k)))return false;
+  if(val('scene')&&sceneOf(r)!==val('scene'))return false;
   if(val('topic')&&!r.tags.includes(val('topic')))return false;
   const hay=folded([r.title,r.date,r.school,r.occasion,r.kind,r.scope,r.summary,r.text,r.note,...r.tags,personal.notes[r.id]].join(' '));
   return tokens.every(t=>hay.includes(t))
  }).sort(val('sort')==='book'?(a,b)=>a.number-b.number:val('sort')==='old'?(a,b)=>byDate(b,a):byDate);
  const txt=leads?' 条线索':' 篇';
- $('#matches').innerHTML=`<div class="list-status"><span role="status">${val('topic')?esc(val('topic'))+' · ':''}共 ${results.length}${txt}</span>
+ $('#matches').innerHTML=`<div class="list-status"><span role="status">${['scene','topic','year','school','part','kind','scope'].filter(k=>val(k)).map(k=>esc(k==='part'?'第'+val(k)+'编':val(k))+' · ').join('')}共 ${results.length}${txt}${!leads&&['scene','topic','year','school','part','kind','scope'].some(k=>val(k))?'<button class="remove-filters" data-action="clear">清除筛选</button>':''}</span>
  <button class="muted" data-action="csv" ${results.length?'':'disabled'}>${icon('download',16)}导出结果</button></div>
  <div class="catalog-list">${results.length?results.map(r=>row(r,'list',q)).join(''):empty('没有找到匹配的条目',`<button class="btn soft" data-action="clear">清除筛选</button>`)}</div>`;
 }
 function themePage(){
- return `<div class="wrap inner">${title('思想主题','同一篇发言可以从不同主题进入。选择主题，按时间阅读相关原文。')}
+ return `<div class="wrap inner">${title('主题索引')}
  <div class="topic-list">${topics.map(([t,description,symbol])=>{
  const related=book.filter(r=>r.tags.includes(t));
  return `<section class="topic"><div class="topic-title">${icon(symbol,27)}<h2><a href="${url('library',{topic:t})}">${t}</a></h2><small>${related.length} 篇</small></div>
  <p>${description}</p><div class="topic-sample">${[related.at(-1),related[0]].map(r=>`<a href="${articleUrl(r)}"><time>${r.year}</time>${esc(r.title)}</a>`).join('')}</div>
- <div class="topic-actions">${more('查看文集',url('library',{topic:t}))}${more('沿年谱读',url('years',{topic:t}))}</div></section>`;
+ <div class="topic-actions">${more('全部篇目',url('library',{topic:t}))}${more('查阅年谱',url('years',{topic:t}))}</div></section>`;
  }).join('')}</div></div>`;
 }
 function yearsPage(){
@@ -224,7 +271,7 @@ function yearsPage(){
 }
 function quotesPage(){
  const item=query.get('topic'),items=quotes.filter(r=>!item||r.tags.includes(item));
- return `<div class="wrap inner">${title('经典语录','从文集中选读 24 段原话，点击篇名可回到原文中的对应段落。',topicSelect())}
+ return `<div class="wrap inner">${title('发言摘录','',topicSelect())}
  <div class="quote-grid">${items.map(r=>`<article class="quote-card"><span class="qmark" aria-hidden="true">“</span><blockquote>${esc(r.summary)}</blockquote>
  <a class="qsource" href="${articleUrl(r,{quote:'1'})}">《${esc(r.title)}》</a><div class="quote-bottom"><time>${metaDate(r)}</time><button data-quote="${r.id}">${icon('copy',16)}复制语录</button></div></article>`).join('')||empty('暂无匹配语录')}</div></div>`;
 }
@@ -285,24 +332,20 @@ const bookTitle=b=>b.name+(b.subtitle?'：'+b.subtitle:'');
 const bookInfo=b=>[b.credit,b.press,b.year+' 年',b.pages&&b.pages+' 页'].filter(Boolean);
 const citation=b=>`${b.credit}，《${bookTitle(b)}》，${b.press}，${b.year}年${b.pages?'，'+b.pages+'页':''}。${b.isbn?' ISBN '+b.isbn:''}`;
 function bookEntry(b,i){
- const featured=i<3,r=original.get(b.read);
- const label=featured?`<div class="bookplate plate-${i}"><div class="book-paper"><span aria-hidden="true">王 占 宝</span><h3 aria-label="${b.name}"><span>${b.name.slice(0,6)}</span>${b.name.slice(6)}</h3><i aria-hidden="true"></i></div></div>`:`<span class="pub-year">${b.year}</span><h3>${b.name}</h3>`;
- return `<article class="pub">${label}
- <div class="pub-copy">${b.subtitle?`<p class="subtitle">${b.subtitle}</p>`:''}
- <p class="pub-intro">${b.intro}</p>
- <div class="imprint"><div>${bookInfo(b).map(info=>`<span>${info}</span>`).join('')}</div>
- <div class="isbn">${b.isbn?'ISBN '+b.isbn:'暂未查到书号'}</div></div>
- <div class="pub-links">${external(b.source,b.href)}<button data-action="citation" data-index="${i}" aria-label="复制《${b.name}》书目">${icon('copy',15)}复制书目</button></div>
- <a class="pub-reading" href="${articleUrl(r)}"><span>相关阅读</span>《${esc(r.title)}》</a></div></article>`;
+ const r=original.get(b.read);
+ return `<article class="pub"><div><h3>${b.name}</h3>${b.subtitle?`<p class="subtitle">${b.subtitle}</p>`:''}
+ <div class="imprint">${bookInfo(b).join('　')}${b.isbn?'<br>ISBN '+b.isbn:''}</div></div>
+ <div><p class="pub-intro">${b.intro}</p><a href="${articleUrl(r)}" class="related">读《${esc(r.title)}》</a>
+ <div class="pub-links">${external(b.source,b.href)}<button data-action="citation" data-index="${i}" aria-label="复制《${b.name}》书目">复制书目</button></div></div></article>`;
 }
 function books(){
  const entries=publications.map(bookEntry);
  return `<div class="wrap inner bibliography">
- ${title('教育著作','收录王占宝的 7 本著作与编著，另附 2 册书影与赠阅记录。',`<a class="btn soft" href="books.txt" download="王占宝教育著作书目.txt">${icon('download',17)}下载书目</a>`)}
+ ${title('教育著作','',`<a class="btn soft" href="books.txt" download="王占宝教育著作书目.txt">${icon('download',17)}下载书目</a>`)}
  <section class="trilogy">${heading('三份“作业”',external('新书首发报道',sources.launch))}
  <p class="books-lead">2022 年 5 月 17 日，王占宝在南京汉开书院首发三本书。他把这三份“作业”献给书院六周年校庆，一份谈办学，一份收录校园演讲，一份由师生、家长和校友共同写成。<a href="wx-038.html">读《作业与作品》${icon('right',15)}</a></p>
  <div class="featured-books">${entries.slice(0,3).join('')}</div>
- <p class="catalog-note">以上题签由本站设计。${external('查看校方展示的原书封面',sources.school)}</p></section>
+ <p class="catalog-note">${external('查看校方展示的原书封面',sources.school)}</p></section>
  <section>${heading('早期著作与编著','<span class="period">2010 — 2016</span>')}
  <div class="earlier-books">${entries.slice(3).join('')}</div></section>
  <section>${heading('书影与赠阅记录')}
@@ -311,12 +354,8 @@ function books(){
  <div class="books-end">${more('关于王占宝','#about')}${more('浏览发言文集','#library')}</div></div>`;
 }
 
-const portrait=mini=>`<span class="portrait${mini?' mini':''}"><img src="https://www.hankaiacademy.com/UploadFile/202405060201.jpg" alt="${mini?'':'王占宝在南京汉开书院发言'}" referrerpolicy="no-referrer" decoding="async"></span>`;
-function authorStrip(){
- return `<section class="wrap author-strip" aria-label="作者与著作">
- <a class="person" href="#about">${portrait(true)}<span><b>王占宝</b><small>汉开教育总校长<span>　·　南京汉开书院创院院长</span></small></span></a>
- <div>${more('关于作者','#about')}${more('教育著作','#books')}</div></section>`;
-}
+const portrait=mini=>`<span class="portrait${mini?' mini':''}"><img src="wang-2024.jpg" alt="${mini?'':'王占宝在南京汉开书院发言'}" referrerpolicy="no-referrer" decoding="async"></span>`;
+
 const career=[
  ['1982','在江苏建湖县上冈中学教语文。1993 年起任江苏省上冈高级中学校长。','wx-056'],
  ['1999','出任南京市第十三中学校长，2001 年转任南京师范大学附属中学校长。'],
@@ -342,7 +381,7 @@ function about(){
  <a href="#books" class="btn soft">${icon('book',18)}浏览全部书目${icon('right',16)}</a></div></section>
  <div class="bio"><h2>编录说明</h2><div class="body-copy"><p>文集按公开版本整理，共 72 篇。其中 59 篇讲话与现场整理稿、7 篇公开节录与交流记录、4 篇署名文章，另收汉开重刊的早年旧作 2 篇。尚未取得独立正文的 <a href="#leads">30 条线索</a>单独列出。</p>
  <p>日期优先采用发言或署文日期，仅有刊发日期、月份或年份时另作标注。原文中存疑之处保留原貌，核实说明随篇附后。主题由编录者归类，摘句取自各篇公开文本。</p>
- <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 15 日。首页山水为意象插画。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
+ <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 15 日。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
 }
 
 function shelf(){
@@ -373,22 +412,24 @@ function reader(r){
  const info=r.occasion.trim()!==r.kind&&r.occasion!=='待补全文线索'?esc(r.occasion):'';
  const source=r.sources.map(s=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(safe(s.url))}">${esc(s.label==='阅读来源'?'查看发布原文':s.label||'原文来源')}${icon('share',15)}</a>`).join('');
  const navlink=(item,pos)=>item?`<a href="${articleUrl(item)}"><small>${pos}篇</small><span>${esc(item.title)}</span></a>`:'<span></span>';
- const back=r.text?'library':original.has(r.id)?'leads':'shelf';
+ const back=r.text?(qs.get('from')==='home'?'home':'library'):original.has(r.id)?'leads':'shelf';
+ const returning=Object.fromEntries(['scene','q','topic','school','part','kind','scope','year','sort'].map(k=>[k,qs.get(k)]));
+ const backTitle=back==='home'?'文集首页':qs.get('q')?'搜索结果':qs.get('scene')||({library:'文集目录',leads:'待补线索',shelf:'书架'})[back];
  return `<div class="reader" style="${readerStyles()}">
- <div class="read-tools"><div class="readwrap"><a class="back" href="${url(back,{q:qs.get('q')})}">${icon('left',18)}${qs.get('q')?'搜索结果':back==='library'?'文集目录':back==='leads'?'待补线索':'书架'}</a>
+ <div class="read-tools"><div class="readwrap"><a class="back" href="${url(back,returning)}">${icon('left',18)}${esc(backTitle)}</a>
  <div class="actions">${r.text?`<button data-action="settings" aria-label="阅读设置" title="字号与行距"><span class="aa">Aa</span></button>`:''}
  <button data-action="night" aria-label="切换夜间模式" aria-pressed="${currentPage()}" title="日间与夜间">${icon(currentPage()?'sun':'moon',19)}</button>${mark(r)}
  ${original.has(r.id)?`<button data-action="share" aria-label="复制本篇链接" title="复制本篇链接">${icon('share',19)}</button>`:''}</div>
  </div><div id="progress"></div></div>
  <article class="readwrap story"><header class="article-header">
- <div class="eyeline">${esc(r.kind)}${r.part==='四'?'　·　原作重刊':''}</div><h1>${esc(r.title)}</h1>
+ <div class="eyeline">${r.kind==="公开发言全文"?"":esc(r.kind)}${r.part==='四'?'　·　原作重刊':''}</div><h1>${humanTitle(r.title)}</h1>
  ${info?`<p class="occasion">${info}</p>`:''}
- <div class="byline"><span>${original.has(r.id)&&r.text?`<a class="by-author" href="${url('about')}">王占宝</a>　·　`:''}${esc(r.school)}</span><span>${esc(cnDate(r))} ${esc(r.date_type||'线索日期')}</span>
- ${r.text?`<span>${countWords(r).toLocaleString()} 字</span>`:''}${pdfLink}</div></header>
+ <div class="byline">${isBook?`<a class="by-author" href="${url('about')}">王占宝</a>`:''}<time>${esc(cnDate(r))}${r.date_type&&r.date_type!=='发言日期'?'　'+esc(r.date_type):''}</time></div>
+</header>
  ${r.note||r.uncertain?`<aside class="annotation">${esc(r.note||'日期或题目有待核对。')}</aside>`:''}
  <div id="match-nav" hidden></div>
  <div class="prose" id="text">${text||`<p>${esc(r.summary)}</p>`}</div>
- <div class="source-details"><div class="row-chips">${r.text?chips(r):''}</div><div class="origin">${source}${pdfLink}</div></div>
+ <div class="source-details"><div class="origin"><span>${esc(r.school)}</span>${r.text?countWords(r).toLocaleString()+" 字":""}</div><div class="row-chips">${r.text?chips(r):''}</div><div class="origin">${source}${pdfLink}</div></div>
  <div class="notes"><div class="labelrow"><label for="note-text">我的笔记</label><span id="note-state">仅在当前浏览器保存</span></div>
  <textarea id="note-text" rows="3" placeholder="记下此刻的想法…">${esc(personal.notes[r.id]||'')}</textarea><div class="actions"><button data-action="note" class="btn solid">保存笔记</button><button class="muted" data-action="edit">编辑个人档案</button></div></div>
  ${isBook?`<nav class="neighbors" aria-label="按文集目录翻页">${navlink(prev,'上一') }${navlink(next,'下一')}</nav>`:''}</article>
@@ -550,6 +591,11 @@ function route(){
  const here=nav.find(item=>item[0]===section)?.[1]||({shelf:'我的书架',leads:'待补线索'})[section];
  document.title=section==='home'?anthology+' · 汉开教育':(current?.title||here||'文集')+' · '+anthology;
  main.innerHTML=current?reader(current):({library,home,topics:themePage,years:yearsPage,quotes:quotesPage,shelf,about,books,leads:()=>library(true)})[section]();
+ const eventImage=$('.at-event img',main);
+ if(eventImage){
+ const onlyText=()=>eventImage.closest('.frontpiece').classList.add('without-photo');
+ if(eventImage.complete&&!eventImage.naturalWidth) onlyText();else eventImage.addEventListener('error',onlyText,{once:true});
+ }
  const photo=$('.portrait img',main);
  if(photo){
   const hidePhoto=()=>{const frame=photo.closest('.portrait');frame.hidden=true;const figure=frame.closest('figure');if(figure){figure.hidden=true;figure.parentNode.classList.add('no-photo')}};
@@ -571,7 +617,8 @@ document.addEventListener('change',e=>{
 function handle(action,btn){
  switch(action){
  case 'close':pop.close();break;
- case 'search':search();break;
+ case 'menu':toggleMenu(btn.getAttribute('aria-expanded')!=='true');break;
+ case 'search':toggleMenu(false);search();break;
  case 'filters':btn.setAttribute('aria-expanded',$('.filter-line').classList.toggle('expanded'));renderResults();break;
  case 'clear':$('#filters').reset();$$('#filters select').forEach(s=>s.selectedIndex=0);$('#filters input').value='';applyFilters();break;
  case 'csv':csv();break;
@@ -581,7 +628,7 @@ function handle(action,btn){
    const night=!currentPage();document.documentElement.dataset.night=night?'on':'off';write('hka-night',night);
    btn.innerHTML=icon(night?'sun':'moon',19);btn.setAttribute('aria-pressed',night);break
  }
- case 'share':copyText(new URL(articleUrl(current),location.href).href,'已复制本篇链接');break;
+ case 'share':copyText('https://lyngee.github.io/wang-zhanbao-speeches/'+current.id+'.html','已复制本篇链接');break;
  case 'note':{
    const value=$('#note-text').value;
    if(value.trim())personal.notes[current.id]=value;else delete personal.notes[current.id];
@@ -594,6 +641,7 @@ function handle(action,btn){
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');
+ if($('.nav-toggle[aria-expanded=true]')&&!e.target.closest('.nav-toggle'))toggleMenu(false);
  if(a?.classList.contains('skip')){e.preventDefault();main.focus();main.scrollIntoView();return}
  if(a&&pop.open)pop.close();
  if(a&&a.getAttribute('href')===location.hash){e.preventDefault();scrollTo(0,0)}
@@ -608,13 +656,14 @@ document.addEventListener('click',e=>{
    btn.setAttribute('aria-pressed',save);btn.title=save?'取消收藏':'收藏';btn.setAttribute('aria-label',btn.title+'《'+find(id).title+'》')
   }
  }
- if(d.say){activeQuote=(activeQuote+Number(d.say)+quotes.length)%quotes.length;$('#quote-window').innerHTML=quoteBox();$('button[data-say="'+d.say+'"]').focus({preventScroll:true})}
+
  if(d.year){document.getElementById('year-'+d.year)?.scrollIntoView({block:'start'});$$('[data-year]').forEach(x=>x.classList.toggle('active',x===btn))}
- if(d.quote){const r=original.get(d.quote);copyText(r.summary+'\n——王占宝《'+r.title+'》 · '+cnDate(r)+'\n'+new URL(articleUrl(r,{quote:'1'}),location.href).href,'语录与出处已复制')}
+ if(d.quote){const r=original.get(d.quote);copyText(r.summary+'\n——王占宝《'+r.title+'》 · '+cnDate(r)+'\n'+'https://lyngee.github.io/wang-zhanbao-speeches/'+r.id+'.html?quote=1','语录与出处已复制')}
  if(d.pref){changeType(d.pref,d.value);$$('[data-pref="'+d.pref+'"]',pop).forEach(b=>b.setAttribute('aria-pressed',b===btn))}
 });
 pop.addEventListener('click',e=>{if(e.target===pop){const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()}});
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('.nav-toggle[aria-expanded=true]')){toggleMenu(false);$('.nav-toggle').focus()}
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!pop.open&&!e.target.closest('input,select,textarea')){e.preventDefault();search()}
 });
 addEventListener('hashchange',()=>{
