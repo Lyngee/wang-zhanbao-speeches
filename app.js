@@ -135,20 +135,37 @@ function sceneSection({name,items}){
  return `<section class="scene"><h2><a href="${url('library',{scene:name})}">${name}${icon('next',21)}</a></h2>
  ${items.map(key=>{const r=original.get(key);return `<a class="scene-row" href="${articleUrl(r,{scene:name})}"><time>${r.year}</time><span>${esc(r.title)}</span></a>`}).join('')}</section>`;
 }
+function hankaiChapter(){
+ const source=original.get('wx-038');
+ const quote='而对校长来说，学校可以成为他们的作品。';
+ const speechLink=(id,label)=>{
+  const r=original.get(id);
+  return `<a href="${articleUrl(r,{from:'home'})}" title="《${esc(r.title)}》" aria-label="${label}，阅读《${esc(r.title)}》">${label}${icon('right',16)}</a>`;
+ };
+ return `<section class="campuses" id="hankai" aria-labelledby="hankai-title">
+  <header class="secthead"><h2 id="hankai-title">汉开的第一个十年</h2>
+    <a class="decade-years" href="#years" aria-label="2016 至 2026，查看汉开发言年谱" title="查看发言年谱">2016 — 2026</a>
+  </header>
+  <figure class="decade-quote">
+   <blockquote cite="${articleUrl(source)}">“${quote.replace('，','，<wbr>')}”</blockquote>
+   <figcaption>王占宝<a href="${articleUrl(source,{from:'home'})}">《${esc(source.title)}》</a><time datetime="${source.date}">${cnDate(source)}</time></figcaption>
+  </figure>
+  <div class="school-images">${campus.map(([file,name])=>`<figure><img src="${file}.png" alt="${name}校园" width="364" height="310"><figcaption>${name}</figcaption></figure>`).join('')}</div>
+  <div class="decade-links">
+   <div>${speechLink('wx-064','创办之初')}${speechLink('wx-004','十周年校庆')}</div>
+   <span>校园照片来自${external('汉开教育官网','https://www.hankaiedu.com/')}</span>
+  </div>
+ </section>`;
+}
 function home(){
  const lead=original.get('wx-025'),last=reads()[0];
  const selected=['wx-001','hka-014','wx-043','wx-056','wx-064'].map(id=>original.get(id));
  const leadUrl=articleUrl(lead,{from:'home'});
  return `<div class="wrap edition">
- <div class="nameplate">
-   <a class="volume-years" href="#years" aria-label="浏览 2016 至 2026 年年谱">2016<i></i>2026</a>
-   <div class="book-heading">
+ <header class="nameplate book-heading">
     <h1>${siteTitle}</h1>
     <p><a href="#about" aria-label="${siteSubtitle}，阅读《${profileTitle}》" title="阅读《${profileTitle}》">${siteSubtitle}</a></p>
-   </div>
-   <div class="volume-actions"><a href="#library">共 ${book.length} 篇</a>
-    <a class="download" href="speeches.pdf" download="王占宝公开发言集.pdf" aria-label="下载文集 PDF" title="下载文集 PDF">${icon('download',18)} PDF</a></div>
- </div>
+ </header>
  <section class="frontpiece" aria-label="卷首选读">
   <div class="front-copy"><div class="intro-label">卷首选读</div>
    <blockquote><a href="${leadUrl}">怎样的人可谓人才，<br>怎样的人生可谓幸福？</a></blockquote>
@@ -160,10 +177,8 @@ function home(){
   </figure>
  </section>
  <div class="scene-grid" role="group" aria-label="按场合阅读">${sceneGroups.map(sceneSection).join('')}</div>
- <section class="varia">${heading('发言选读',more('全部 72 篇','#library'))}${selected.map(r=>catalogLine(r)).join('')}</section>
- <section class="campuses">${heading('汉开校园',external('汉开教育官网','https://www.hankaiedu.com/'))}
-  <div class="school-images">${campus.map(([file,name])=>`<figure><img src="${file}.png" alt="${name}校园" width="364" height="310"><figcaption>${name}</figcaption></figure>`).join('')}</div>
- </section></div>`;
+ <section class="varia">${heading('发言选读',more('浏览文集','#library'))}${selected.map(r=>catalogLine(r)).join('')}</section>
+ ${hankaiChapter()}</div>`;
 }
 
 
@@ -226,7 +241,7 @@ function library(leads=false){
  const years=unique(list.map(r=>r.year)).sort().reverse();
  const split=leads?more('返回发言文集','#library'):more('待补线索 · '+seed.filter(r=>!r.text).length+' 条','#leads');
  const heading=leads?title('待补线索','这些报道和活动记录尚缺可独立核对的发言正文。日期以现有线索为准。',split):
- title('发言文集','',more('编录说明','#about'));
+ title('发言文集',`共 ${book.length} 篇`,pdfButton);
  const sorting=[['new','时间由近及远'],['old','时间由远及近']];
  if(!leads)sorting.push(['book','按 PDF 目录']);
  return `<div class="wrap inner">${heading}
@@ -254,8 +269,13 @@ function renderResults(){
   const hay=folded([r.title,r.date,r.school,r.occasion,r.kind,r.scope,r.summary,r.text,r.note,...r.tags,personal.notes[r.id]].join(' '));
   return tokens.every(t=>hay.includes(t))
  }).sort(val('sort')==='book'?(a,b)=>a.number-b.number:val('sort')==='old'?(a,b)=>byDate(b,a):byDate);
- const txt=leads?' 条线索':' 篇';
- $('#matches').innerHTML=`<div class="list-status"><span role="status">${['scene','topic','year','school','part','kind','scope'].filter(k=>val(k)).map(k=>esc(k==='part'?'第'+val(k)+'编':val(k))+' · ').join('')}共 ${results.length}${txt}${!leads&&['scene','topic','year','school','part','kind','scope'].some(k=>val(k))?'<button class="remove-filters" data-action="clear">清除筛选</button>':''}</span>
+ const active=['scene','topic','year','school','part','kind','scope'].filter(k=>val(k));
+ const labels=active.map(k=>esc(k==='part'?'第'+val(k)+'编':val(k))+' · ').join('');
+ const summary=leads?`${labels}共 ${results.length} 条线索`:
+  q||active.length||results.length!==book.length
+   ?`${labels}找到 ${results.length} 篇${active.length||q?'<button class="remove-filters" data-action="clear">清除筛选</button>':''}`
+   :more('编录说明','#edition-notes');
+ $('#matches').innerHTML=`<div class="list-status"><span role="status">${summary}</span>
  <button class="muted" data-action="csv" ${results.length?'':'disabled'}>${icon('download',16)}导出结果</button></div>
  <div class="catalog-list">${results.length?results.map(r=>row(r,'list',q)).join(''):empty('没有找到匹配的条目',`<button class="btn soft" data-action="clear">清除筛选</button>`)}</div>`;
 }
@@ -421,7 +441,7 @@ function about(){
  <section class="bio author-books"><h2>教育著作</h2><div class="body-copy">
  <p>想读王占宝对学生讲的话，可以从《让优秀者更优秀》和《期待创造一种独特的校园氛围》读起。想了解汉开是怎样办起来的，可以翻开《期待创办一所理想的民办学校》，听听教师、学生、家长和校友的讲述。</p>
  <a href="#books" class="btn soft">${icon('book',18)}浏览全部书目${icon('right',16)}</a></div></section>
- <div class="bio"><h2>编录说明</h2><div class="body-copy"><p>文集按公开版本整理，共 72 篇。其中 59 篇讲话与现场整理稿、7 篇公开节录与交流记录、4 篇署名文章，另收汉开重刊的早年旧作 2 篇。尚未取得独立正文的 <a href="#leads">30 条线索</a>单独列出。</p>
+ <div class="bio" id="edition-notes"><h2>编录说明</h2><div class="body-copy"><p>文集按公开版本整理，共 72 篇。其中 59 篇讲话与现场整理稿、7 篇公开节录与交流记录、4 篇署名文章，另收汉开重刊的早年旧作 2 篇。尚未取得独立正文的 <a href="#leads">30 条线索</a>单独列出。</p>
  <p>日期优先采用发言或署文日期，仅有刊发日期、月份或年份时另作标注。原文中存疑之处保留原貌，核实说明随篇附后。主题由编录者归类，摘句取自各篇公开文本。</p>
  <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 15 日。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
 }
@@ -617,6 +637,11 @@ function search(){
  const input=$('input',pop);input.focus();input.select();
  $('#global-search').onsubmit=e=>{e.preventDefault();const q=input.value.trim();pop.close();const dest=url('library',{q});if(dest===location.hash)route();else location.href=dest}
 }
+const chapterRoutes=new Map([['hankai','home'],['edition-notes','about']]);
+function chapterTarget(){
+ const key=location.hash.slice(1);
+ return !artId&&chapterRoutes.has(key)?document.getElementById(key):null;
+}
 function route(){
  if(pop.open)pop.close();
  clearTimeout(readerEvent);
@@ -624,7 +649,7 @@ function route(){
  const [hash,raw]=location.hash.slice(1).split('?');
  const direct=original.get(hash);query=new URLSearchParams(raw||'');
  if(!artId&&direct){location.replace(articleUrl(direct,Object.fromEntries(query)));return}
- section=artId?'reader':hash||'home';
+ section=artId?'reader':chapterRoutes.get(hash)||hash||'home';
  if(!['library','shelf','about','books','topics','years','quotes','leads','record','reader'].includes(section))section='home';
  if(section==='record'||section==='reader')current=find(artId||query.get('id'));
  if((section==='record'||section==='reader')&&!current)section='library';
@@ -688,7 +713,7 @@ document.addEventListener('click',e=>{
  if($('.nav-toggle[aria-expanded=true]')&&!e.target.closest('.nav-toggle'))toggleMenu(false);
  if(a?.classList.contains('skip')){e.preventDefault();main.focus();main.scrollIntoView();return}
  if(a&&pop.open)pop.close();
- if(a&&a.getAttribute('href')===location.hash){e.preventDefault();scrollTo(0,0)}
+ if(a&&a.getAttribute('href')===location.hash){e.preventDefault();const target=chapterTarget();if(target)target.scrollIntoView();else scrollTo(0,0)}
  const btn=e.target.closest('button');if(!btn)return;
  const d=btn.dataset;
  if(d.action)handle(d.action,btn);
@@ -712,8 +737,12 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('hashchange',()=>{
  if(artId)return;
- route();scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true})
+ route();
+ const target=chapterTarget();
+ if(target)target.scrollIntoView({block:'start'});else scrollTo({top:0,behavior:'instant'});
+ main.focus({preventScroll:true})
 });
 addEventListener('pageshow',e=>{if(e.persisted&&!artId){personal=read(storeKey,personal);progress=read('hka-positions-v3',progress);document.documentElement.dataset.night=read('hka-night',false)?'on':'off';const y=scrollY;route();window.scrollTo(0,y)}});
 route();
+chapterTarget()?.scrollIntoView({block:'start'});
 })();

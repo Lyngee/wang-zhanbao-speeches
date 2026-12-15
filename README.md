@@ -4,7 +4,7 @@
 
 文集收录 59 篇讲话与现场整理稿、7 篇节录与交流记录、4 篇署名文章和 2 篇重刊旧作。30 条尚未取得正文的线索另列。正文资料核对截至 2026 年 11 月 17 日，阅读版更新于 2026 年 12 月 15 日。
 
-- [关于作者 · 我把一生写在校园里](https://lyngee.github.io/wang-zhanbao-speeches/#about)
+- [关于作者 · 我把一生写在校园里](https://lyngee.github.io/wang-zhanbao-speeches/#about)　[汉开的第一个十年](https://lyngee.github.io/wang-zhanbao-speeches/#hankai)
 - [发言文集](https://lyngee.github.io/wang-zhanbao-speeches/#library)　[教育著作](https://lyngee.github.io/wang-zhanbao-speeches/#books)　[书目与出处](https://lyngee.github.io/wang-zhanbao-speeches/books.txt)
 - [主题索引](https://lyngee.github.io/wang-zhanbao-speeches/#topics)　[发言年谱](https://lyngee.github.io/wang-zhanbao-speeches/#years)　[发言摘录](https://lyngee.github.io/wang-zhanbao-speeches/#quotes)
 - [下载文集 PDF，263 页](https://lyngee.github.io/wang-zhanbao-speeches/speeches.pdf)

@@ -620,17 +620,15 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
 .shelf:before{content:"";width:1px;height:16px;background:#ffffff40;margin-right:12px}
 #header :is(a,button):hover,#footer a:hover,.read-tools :is(a,button):hover{color:var(--gilt);background:none}
 #header :focus-visible,#footer :focus-visible,.read-tools :focus-visible{outline-color:var(--gilt)}
-.nameplate{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;padding:25px 0 26px;border-bottom:1px solid var(--ink)}
-.book-heading{text-align:center}
+.nameplate{padding:32px 0 33px;text-align:center;border-bottom:1px solid var(--ink)}
 .book-heading h1{font:700 clamp(2.35rem,4.18vw,3.5rem)/1.32 var(--serif);letter-spacing:.135em;padding-left:.135em;white-space:nowrap}
 .book-heading p{font:500 1.14rem/1.6 var(--serif);letter-spacing:.22em;color:var(--muted);padding-left:.22em;margin-top:6px}
 .book-heading a{display:inline-block}
 .book-heading a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
-.volume-years,.volume-actions,.download,.speech-link,.speech-link a,.intro-label,.resume-link,.scene h2 a{display:flex;align-items:center}
-.volume-years{gap:12px;font:1.3rem/1.5 var(--latin);justify-self:start;letter-spacing:.04em;color:var(--muted)}
-.volume-years i{height:1px;background:currentColor;width:44px}
-.volume-actions{justify-self:end;gap:18px;font-size:1rem;letter-spacing:.04em;color:var(--ink)}
-.download{gap:6px;font:500 .95rem/1.2 var(--sans);border-left:1px solid var(--line);padding-left:18px}
+.speech-link,.speech-link a,.intro-label,.resume-link,.scene h2 a{display:flex;align-items:center}
+.view-library .pageheading>div{display:flex;align-items:baseline;gap:18px}
+.view-library .pageheading p{margin:0;font-size:.96rem;white-space:nowrap}
+.view-library .list-status .muted{white-space:nowrap}
 .frontpiece{display:grid;grid-template-columns:1fr 46%;gap:4%;align-items:center;padding:27px 0 34px}
 .front-copy{padding-left:19px;min-width:0}
 .intro-label{font:600 .94rem/1.6 var(--serif);color:var(--accent);gap:13px;letter-spacing:.18em}
@@ -661,9 +659,23 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
 .edition .secthead>a{display:inline-flex;align-items:center;gap:6px;font-size:.94rem;color:var(--muted)}
 .edition .secthead>a:hover{color:var(--accent)}
 .edition .catalog-line h3{font-size:1.25rem}
-.school-images{margin:22px 0 55px;gap:1.55%}
+.campuses{padding-bottom:35px}
+.edition .campuses .secthead{gap:10px}
+.edition .secthead .decade-years{font:1.27rem/1.5 var(--latin);letter-spacing:.065em;white-space:nowrap}
+.decade-quote{padding:30px 0 29px;text-align:center}
+.decade-quote blockquote{font:500 clamp(1.36rem,2.1vw,1.85rem)/1.65 var(--serif);letter-spacing:.04em;text-wrap:balance;line-break:strict}
+.decade-quote figcaption{font:1rem/1.7 var(--serif);color:var(--muted);margin-top:9px}
+.decade-quote time{font:.86rem var(--sans);margin-left:12px;white-space:nowrap}
+.decade-quote a:hover,.decade-links a:hover,.decade-years:hover{text-decoration:underline;text-underline-offset:.28em}
+.school-images{gap:1.55%}
 .school-images img{display:block;width:100%;height:auto}
 .school-images figcaption{text-align:center;letter-spacing:.08em;margin-top:10px;color:var(--muted);font:500 1.03rem/1.65 var(--serif)}
+.decade-links,.decade-links>div,.decade-links a{display:flex;align-items:center}
+.decade-links{margin-top:22px;border-top:1px solid var(--line);padding-top:15px;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.decade-links>div{gap:28px}
+.decade-links>div a{gap:6px;min-height:40px;font:600 1.02rem/1.6 var(--serif)}
+.decade-links span{color:var(--muted);font-size:.85rem}
+.decade-links span a{display:inline-flex;margin-left:.3em}
 .foot{color:#e7eef5}
 .foot strong{color:white}
 .read-tools button,.read-tools .bookmark[aria-pressed=true]{color:inherit}
@@ -673,8 +685,6 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
 @media(max-width:1120px){
  .headrow nav{gap:22px;font-size:.95rem}
  .brand img{width:120px}
- .volume-actions{font-size:.92rem;gap:13px}
- .download{padding-left:13px}
  .front-copy{padding-left:8px}
  .scene-grid{gap:3%}
  .scene-row{font-size:1.07rem;gap:12px}
@@ -686,15 +696,12 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
  .shelf span,.shelf:before{display:none}
  .shelf{height:42px;width:38px;justify-content:center}
  .head-tools{gap:2px;margin-right:-9px}
- .nameplate{padding:21px 0}
+ .nameplate{padding:26px 0}
  .book-heading h1{font-size:4.5vw}
  .book-heading p{font-size:1rem}
  .front-copy{padding:0}
  .frontpiece blockquote{margin:12px 0;font-size:3.32vw}
  .frontpiece figcaption{font-size:.72rem}
- .volume-years{font-size:1rem;gap:8px}
- .volume-years i{width:30px}
- .volume-actions,.download{font-size:.85rem}
  .speech-link{font-size:1rem}
  .scene h2{font-size:1.3rem}
  .scene-row{gap:9px;font-size:1rem}
@@ -710,8 +717,6 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
  .headrow nav a{height:48px;flex:1;justify-content:center}
  .headrow nav a[aria-current]{color:var(--gilt)}
  .headrow nav a[aria-current]:after{display:none}
- .volume-actions{gap:8px}
- .download{gap:4px;padding-left:8px}
  .frontpiece figcaption{font-size:.66rem}
  .scene-grid{grid-template-columns:1fr;gap:28px}
  .scene-row{font-size:1.175rem;gap:23px;padding:12px 0}
@@ -723,17 +728,16 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
 @media(max-width:690px){
  .headrow{height:58px}
  .brand img{width:106px}
- .nameplate{grid-template-columns:1fr 1fr;gap:12px;padding:22px 0 10px}
- .book-heading{grid-row:1;grid-column:1/-1}
+ .nameplate{padding:23px 0 22px}
  .book-heading h1{font-size:min(8.7vw,2.55rem);line-height:1.37}
  .book-heading p{font-size:clamp(.82rem,3.6vw,1rem);margin-top:5px;letter-spacing:.16em;padding-left:.16em}
  .about .pageheading{gap:8px}
  .about .pageheading h1{font-size:clamp(1.3rem,6.6vw,1.95rem);text-wrap:balance}
  .about .pageheading .more{font-size:.83rem;gap:3px}
- .volume-years{font-size:1.01rem}
- .volume-actions{font-size:.82rem;gap:11px}
- .download{padding-left:11px;font-size:.8rem}
- .download .icon{width:16px}
+ .view-library .pageheading{gap:9px}
+ .view-library .pageheading>div{gap:11px}
+ .view-library .pageheading p{font-size:.83rem}
+ .view-library .pageheading>.btn{padding:7px 11px;min-height:39px;gap:6px;font-size:.84rem}
  .frontpiece{display:flex;flex-direction:column-reverse;gap:17px;padding:16px 0 23px}
  .frontpiece figure,.front-copy{width:100%}
  .at-event{aspect-ratio:2.05}
@@ -752,18 +756,30 @@ dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance
  .varia,.campuses{margin-top:32px}
  .edition .catalog-line h3{font-size:1.14rem}
  .edition .secthead>a{font-size:.85rem}
- .school-images{margin:15px 0 28px;gap:2%}
- .school-images figcaption{font:400 clamp(.62rem,2.91vw,.9rem)/1.6 var(--sans);margin-top:5px}
+ .edition .secthead .decade-years{font-size:1rem;letter-spacing:.03em}
+ .campuses{padding-bottom:24px}
+ .decade-quote{padding:23px 0}
+ .decade-quote blockquote{font-size:clamp(1.15rem,4.9vw,1.38rem);letter-spacing:.02em;word-break:keep-all}
+ .decade-quote figcaption{font-size:.93rem}
+ .decade-quote time{font-size:.78rem;margin-left:8px}
+ .school-images{gap:2%}
+ .school-images figcaption{font:400 clamp(.65rem,2.98vw,.9rem)/1.6 var(--sans);margin-top:6px;word-break:keep-all}
+ .decade-links{margin-top:17px;padding-top:7px;gap:4px;flex-direction:column}
+ .decade-links>div{gap:36px}
+ .decade-links span{font-size:.77rem}
  .foot{padding:24px 0}
  .foot>div{justify-content:flex-start;row-gap:8px}
 }
 @media(max-width:370px){
  .headrow{height:54px}
- .volume-years{font-size:.88rem}
- .volume-actions,.download{font-size:.74rem}
+ .view-library .pageheading{gap:4px}
+ .view-library .pageheading>div{gap:7px}
+ .view-library .pageheading h1{font-size:1.48rem}
+ .view-library .pageheading>.btn{padding:6px 7px;gap:3px;font-size:.8rem;letter-spacing:normal}
+ .edition .campuses .secthead h2{font-size:1.16rem}
  .read-tools .actions{gap:2px}
  .read-tools button{width:31px}
- .school-images figcaption{font-size:2.84vw}
+ .school-images figcaption{font-size:.625rem}
 }
 @media print{.scene-grid{grid-template-columns:repeat(3,1fr)}.frontpiece{display:grid}.front-copy .intro-label{display:flex}}
 
