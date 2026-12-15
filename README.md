@@ -1,11 +1,12 @@
-# [王占宝公开发言集](https://lyngee.github.io/wang-zhanbao-speeches/)
+# [一生的作业](https://lyngee.github.io/wang-zhanbao-speeches/)
 
-汉开教育 · 2016—2026
+王占宝的教育岁月
 
 文集收录 59 篇讲话与现场整理稿、7 篇节录与交流记录、4 篇署名文章和 2 篇重刊旧作。30 条尚未取得正文的线索另列。正文资料核对截至 2026 年 11 月 17 日，阅读版更新于 2026 年 12 月 15 日。
 
-- [发言文集](https://lyngee.github.io/wang-zhanbao-speeches/#library)　[思想主题](https://lyngee.github.io/wang-zhanbao-speeches/#topics)　[十年年谱](https://lyngee.github.io/wang-zhanbao-speeches/#years)　[经典语录](https://lyngee.github.io/wang-zhanbao-speeches/#quotes)
-- [关于作者](https://lyngee.github.io/wang-zhanbao-speeches/#about)　[教育著作](https://lyngee.github.io/wang-zhanbao-speeches/#books)　[书目与出处](https://lyngee.github.io/wang-zhanbao-speeches/books.txt)
+- [关于作者 · 我把一生写在校园里](https://lyngee.github.io/wang-zhanbao-speeches/#about)
+- [发言文集](https://lyngee.github.io/wang-zhanbao-speeches/#library)　[教育著作](https://lyngee.github.io/wang-zhanbao-speeches/#books)　[书目与出处](https://lyngee.github.io/wang-zhanbao-speeches/books.txt)
+- [主题索引](https://lyngee.github.io/wang-zhanbao-speeches/#topics)　[发言年谱](https://lyngee.github.io/wang-zhanbao-speeches/#years)　[发言摘录](https://lyngee.github.io/wang-zhanbao-speeches/#quotes)
 - [下载文集 PDF，263 页](https://lyngee.github.io/wang-zhanbao-speeches/speeches.pdf)
 
 每篇有独立链接、原始出处与 PDF 起始页。仅知年份或月份的条目保留原有日期精度。年谱按可考日期编排，旧作单列。摘句均取自收录文本，主题归类仅供索引。首页以《未来，我来！》中的两个问题开篇，读者可按开学礼、校庆和毕业典礼查阅发言。

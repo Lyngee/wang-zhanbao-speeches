@@ -9,7 +9,9 @@ const safe = u => {try {const url=new URL(u);return /^https?:$/.test(url.protoco
 const seed = window.ARCHIVE_SEED;
 const original = new Map(seed.map(r=>[r.id,r]));
 const book = seed.filter(r=>r.text);
-const anthology = '王占宝公开发言集';
+const siteTitle='一生的作业', siteSubtitle='王占宝的教育岁月';
+const siteName=siteTitle+'｜'+siteSubtitle;
+const profileTitle='我把一生写在校园里';
 const topics = [
  ['以美成美','看到别人的美好，也成全别人的美好。','sun'],
  ['明辨与力行','怎样做选择，又怎样为选择负责？','compass'],
@@ -20,11 +22,16 @@ const topics = [
  ['学校的本来与未来','从创办书院的初衷，到每一年的校庆。','school'],
  ['毕业与远行','写给即将离开校园、走向远方的学生。','boat']
 ];
-const nav=[['home','首页'],['library','发言文集'],['topics','主题'],['years','年谱'],['quotes','摘录'],['books','著作'],['about','关于作者']];
+const navGroups=[
+ [['home','首页'],['about','关于作者',profileTitle]],
+ [['library','发言文集'],['books','著作','教育著作与书影']],
+ [['topics','主题','按主题浏览发言'],['years','年谱','按年份浏览发言'],['quotes','摘录','从摘录读原文']]
+];
+const nav=navGroups.flat();
 const divisions = {'一':'讲话与现场整理稿','二':'节录与交流记录','三':'署名文章','四':'重刊旧作'};
 const artId = document.body.dataset.article;
 const base = artId ? (location.protocol==='file:'?'index.html':'./') : '';
-const brand = `<a class="brand" href="${base}#home" aria-label="汉开教育 · 王占宝公开发言集首页"><img src="hankai-logo.png" alt="漢開教育" width="144" height="48"></a>`;
+const brand = `<a class="brand" href="${base}#home" aria-label="汉开教育 · ${siteName}首页"><img src="hankai-logo.png" alt="漢開教育" width="144" height="48"></a>`;
 const shapes = {
  menu:'M3 6h18M3 12h18M3 18h18',next:'M3 12h17m-6-6 6 6-6 6',
  book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
@@ -104,7 +111,8 @@ const campus=[
  ['nanjing','南京汉开书院'],['shenzhen','深圳市汉开数理高中'],['yancheng','盐城汉开书院']
 ];
 function header(view){
- const entries=nav.map(([key,name])=>`<a href="${url(key)}"${key===view?' aria-current="page"':''}>${name}</a>`).join('');
+ const link=([key,name,hint])=>`<a href="${url(key)}"${key===view?' aria-current="page"':''}${hint?` title="${esc(hint)}"`:''}>${name}</a>`;
+ const entries=navGroups.map(group=>`<span class="nav-group">${group.map(link).join('')}</span>`).join('');
  $('#header').innerHTML=`<div class="wrap headrow">
   ${brand}<nav id="global-nav" aria-label="主要栏目">${entries}</nav>
   <div class="head-tools">
@@ -112,7 +120,7 @@ function header(view){
     <a class="shelf" href="${url('shelf')}" aria-label="我的书架" ${view==='shelf'?'aria-current="page"':''}>${icon('save',19)}<span>我的书架</span></a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="global-nav" aria-label="主菜单" data-action="menu">${icon('menu',23)}</button>
   </div></div>`;
- $('#footer').innerHTML=`<div class="wrap foot"><div><a href="${url('home')}"><strong>${anthology}</strong></a><span>汉开教育　·　明辨不惑，力行有品。</span></div>
+ $('#footer').innerHTML=`<div class="wrap foot"><div><a href="${url('home')}"><strong>${siteTitle}</strong></a><span>汉开教育　·　明辨不惑，力行有品。</span></div>
  <div><a href="${url('about')}">关于作者</a><a href="${url('books')}">教育著作</a><a href="${url('leads')}">待补线索</a><a href="speeches.pdf" download="王占宝公开发言集.pdf">下载文集</a>
  <a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener">GitHub</a></div></div>`;
 }
@@ -134,7 +142,10 @@ function home(){
  return `<div class="wrap edition">
  <div class="nameplate">
    <a class="volume-years" href="#years" aria-label="浏览 2016 至 2026 年年谱">2016<i></i>2026</a>
-   <h1>${anthology}</h1>
+   <div class="book-heading">
+    <h1>${siteTitle}</h1>
+    <p><a href="#about" aria-label="${siteSubtitle}，阅读《${profileTitle}》" title="阅读《${profileTitle}》">${siteSubtitle}</a></p>
+   </div>
    <div class="volume-actions"><a href="#library">共 ${book.length} 篇</a>
     <a class="download" href="speeches.pdf" download="王占宝公开发言集.pdf" aria-label="下载文集 PDF" title="下载文集 PDF">${icon('download',18)} PDF</a></div>
  </div>
@@ -397,7 +408,7 @@ const career=[
  ['2026','汉开书院十周年，在明辨大厅与师生、家长一起重温创校时的提问。','wx-004']
 ];
 function about(){
- return `<div class="wrap inner about">${title('关于作者','',more('教育著作','#books'))}
+ return `<div class="wrap inner about">${title(profileTitle,'',more('教育著作','#books'))}
  <section class="bio profile"><figure>${portrait(false)}<figcaption>${external('南京汉开书院 · 2024.05.06',sources.schoolTalk)}</figcaption></figure>
  <div class="body-copy"><h2 class="author-name">王占宝</h2>
  <p class="role"><span>汉开教育总校长</span><span>南京汉开书院创院院长</span><span>深圳市汉开数理高中校长</span></p>
@@ -620,7 +631,8 @@ function route(){
  document.body.className='view-'+section;
  header(current?'library':section);
  const here=nav.find(item=>item[0]===section)?.[1]||({shelf:'我的书架',leads:'待补线索'})[section];
- document.title=section==='home'?anthology+' · 汉开教育':(current?.title||here||'文集')+' · '+anthology;
+ const pageName=section==='about'?profileTitle:current?.title||here||'文集';
+ document.title=section==='home'?siteName:pageName+' · '+siteName;
  main.innerHTML=current?reader(current):({library,home,topics:themePage,years:yearsPage,quotes:quotesPage,shelf,about,books,leads:()=>library(true)})[section]();
  const eventImage=$('.at-event img',main);
  if(eventImage){
