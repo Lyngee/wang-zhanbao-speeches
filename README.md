@@ -1,13 +1,16 @@
-# 王占宝公开发言集
+# [王占宝公开发言集](https://lyngee.github.io/wang-zhanbao-speeches/)
 
-汉开时期72篇公开文本及30条待补全文线索。
+汉开教育 · 2016—2026
 
-网站：https://lyngee.github.io/wang-zhanbao-speeches/
+文集收录 59 篇讲话与现场整理稿、7 篇节录与交流记录、4 篇署名文章和 2 篇重刊旧作。30 条尚未取得正文的线索另列。正文资料核对截至 2026 年 11 月 17 日，阅读版更新于 2026 年 12 月 15 日。
 
-支持全文检索、日期与材料类型筛选、浏览器本地收藏与笔记、全文阅读及 PDF 下载。
+- [发言文集](https://lyngee.github.io/wang-zhanbao-speeches/#library)　[思想主题](https://lyngee.github.io/wang-zhanbao-speeches/#topics)　[十年年谱](https://lyngee.github.io/wang-zhanbao-speeches/#years)　[经典语录](https://lyngee.github.io/wang-zhanbao-speeches/#quotes)
+- [下载文集 PDF，263 页](https://lyngee.github.io/wang-zhanbao-speeches/speeches.pdf)
 
-文字资料核对日期：2026-11-17。网页更新：2026-12-02。
+每篇有独立链接、原始出处与 PDF 起始页。仅知年份或月份的条目保留原有日期精度。年谱按可考日期编排，旧作单列。摘句均取自收录文本，主题归类仅供索引。首页山水为意象插画。
 
-作者已授权本项目公开整理与展示其发言。公开访问不等同于授予第三方再次出版或商业使用许可。各篇保留来源；未声明本项目为学校官方网站。
+收藏、进度、笔记及个人补录只保存在当前浏览器。可在「我的书架」里导出与恢复备份。原有文章书签继续可用。
 
-静态站点，无须构建。GitHub Pages 使用 main 分支根目录。
+作者已授权本项目公开整理与展示其发言。公开访问不等同于授予第三方再次出版或商业使用许可。本站为个人文集，各篇保留来源。
+
+GitHub Pages 从 main 分支根目录直接发布。

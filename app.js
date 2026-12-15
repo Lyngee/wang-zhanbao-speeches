@@ -1,39 +1,513 @@
 'use strict';
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='hankai-fulltext-archive-v2';
-const schools=[...new Set(window.ARCHIVE_SEED.map(r=>r.school))];
-const kinds=[...new Set(window.ARCHIVE_SEED.map(r=>r.kind))];
-let personal={records:[],saved:[],notes:{}},view='archive',topic='',selected=null,shown=[];
-let storageWarning=false;
-try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&Array.isArray(p.records)&&Array.isArray(p.saved)&&p.notes&&typeof p.notes==='object')personal=p;}catch{storageWarning=true;}
-const all=()=>{const map=new Map(window.ARCHIVE_SEED.map(r=>[r.id,r]));personal.records.forEach(r=>map.set(r.id,r));return [...map.values()];};
-const safeUrl=u=>{try{const x=new URL(u);return ['http:','https:'].includes(x.protocol)?x.href:'#';}catch{return '#';}};
-function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(personal));return true;}catch{toast('浏览器存储不可用，请立即导出备份。');return false;}}
-function refreshSelect(selector,values){const e=$(selector),current=e.value;e.innerHTML=e.options[0].outerHTML+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');e.value=values.includes(current)?current:'';}
-function initFilters(){refreshSelect('#year',[...new Set(all().map(r=>r.year))].sort().reverse());refreshSelect('#school',schools);refreshSelect('#kind',kinds);}
-function metrics(){const records=all(),values=[['可读文本',records.filter(r=>r.text).length,'篇','保留公开刊出的正文'],['讲话与整理稿',records.filter(r=>r.part==='一').length,'篇','逐篇注明日期与场合'],['待补全文',records.filter(r=>!r.text).length,'条','报道、视频与活动线索'],['全文阅读集',263,'页','新版米白封面 PDF']];$('#stats').innerHTML=values.map(x=>`<div class="stat"><div class="stat-label">${x[0]}</div><div class="stat-value">${x[1]}<small>${x[2]}</small></div><div class="stat-desc">${x[3]}</div></div>`).join('');$('#nav-count').textContent=records.length;$('#saved-count').textContent=records.filter(r=>personal.saved.includes(r.id)).length;$('#school-nav').innerHTML=schools.map(s=>`<button data-school="${esc(s)}"><span>${esc(s)}</span><small>${records.filter(r=>r.school===s).length}</small></button>`).join('');}
-function dateKey(r){const m=r.date.match(/(20\d{2})-(\d{2})-(\d{2})/);return m?m[0]:r.year+'-00-00';}
-function render(){metrics();const q=$('#search').value.trim().toLocaleLowerCase(),tokens=q.split(/\s+/).filter(Boolean);shown=all().filter(r=>{const hay=[r.title,r.date,r.school,r.occasion,r.kind,r.scope,r.summary,r.text||'',r.note,...r.tags,personal.notes[r.id]||''].join(' ').toLocaleLowerCase();return tokens.every(t=>hay.includes(t))&&(!$('#year').value||r.year===$('#year').value)&&(!$('#school').value||r.school===$('#school').value)&&(!$('#kind').value||r.kind===$('#kind').value)&&(!$('#scope').value||r.scope===$('#scope').value)&&(!topic||r.tags.includes(topic))&&(view!=='saved'||personal.saved.includes(r.id));}).sort((a,b)=>($('#sort').value==='old'?1:-1)*dateKey(a).localeCompare(dateKey(b))||a.id.localeCompare(b.id));$('#result-count').textContent=`${shown.length} 条记录 · 按发言时间整理`;$('#active-topic').innerHTML=topic?`<button class="topic-filter" id="clear-topic">主题：${esc(topic)} <span>×</span></button>`:'';$('#list-title').textContent=view==='saved'?'我的收藏':topic?topic:$('#school').value||'全部档案';$('#records').innerHTML=shown.length?shown.map(r=>{const saved=personal.saved.includes(r.id);let d=r.date.match(/^\d{4}-\d{2}-\d{2}/)?.[0]||r.year+' 年';return `<article class="record"><div class="record-date">${esc(d)}<small>${r.uncertain?'日期 / 题目待核':r.scope==='校外发言'?'校外发言':r.scope==='署名文章'?'署名文章':esc(r.school)}</small></div><div class="record-body"><div class="meta"><span class="type ${['报道摘要','活动线索'].includes(r.kind)?'secondary':''}">${esc(r.kind)}</span><span>${esc(r.school)}</span>${r.scope!=='汉开发言'?`<span class="scope">· 参考附编</span>`:''}</div><h3><button class="title-button" data-detail="${esc(r.id)}">${esc(r.title)}</button></h3><p class="record-summary">${esc(r.summary)}</p><div class="record-bottom"><div class="tags">${r.tags.map(t=>`<button class="tag" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div><a class="source-link" href="${esc(safeUrl(r.sources[0]?.url))}" target="_blank" rel="noopener noreferrer">阅读来源 ↗</a></div></div><button class="bookmark ${saved?'saved':''}" data-save="${esc(r.id)}" aria-label="${saved?'取消收藏':'收藏'}：${esc(r.title)}" aria-pressed="${saved}">${saved?'★':'☆'}</button></article>`;}).join(''):`<div class="empty"><strong>${view==='saved'?'把值得重读的话，留在这里。':'暂未找到匹配档案'}</strong><p>${view==='saved'?'点击档案旁的星标即可收藏；也可调整筛选条件。':'试试其他关键词，或清除筛选条件。淮安的公开发言材料仍待补齐。'}</p><button class="outline" id="empty-reset">清除筛选</button></div>`;}
-function setView(v){view=v;$('#archive-panel').hidden=!['archive','saved'].includes(v);$('#topics-panel').hidden=v!=='topics';$('#coverage-panel').hidden=v!=='coverage';$$('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===v);b.setAttribute('aria-current',b.dataset.view===v?'page':'false');});if(v==='topics')renderTopics();if(v==='coverage')renderCoverage();render();}
-function resetFilters(){['#year','#school','#kind','#scope','#search'].forEach(x=>$(x).value='');topic='';render();}
-function renderTopics(){const topics=[...new Set(all().flatMap(r=>r.tags))];$('#topics-grid').innerHTML=topics.map((t,i)=>`<button class="topic-card" data-topic="${esc(t)}"><span class="topic-number">${String(i+1).padStart(2,'0')} / TOPIC</span><h3>${esc(t)}</h3><p>${all().filter(r=>r.tags.includes(t)).length} 条相关档案 <span>↗</span></p></button>`).join('');}
-function renderCoverage(){$('#coverage-grid').innerHTML=schools.map(s=>{const n=all().filter(r=>r.school===s&&r.text).length;return `<div class="coverage-card"><h3>${esc(s)}</h3><strong>${n}<small>篇可读文本</small></strong><p>全文与节录分别标明，未取得正文的线索另列。</p><button class="text-button" data-school="${esc(s)}">浏览档案</button></div>`;}).join('');}
-function toggleSave(id){personal.saved=personal.saved.includes(id)?personal.saved.filter(x=>x!==id):[...personal.saved,id];persist();render();if($('#detail').open&&selected===id){const btn=$('#detail-save');btn.textContent=personal.saved.includes(id)?'★ 已收藏':'☆ 收藏这篇';btn.setAttribute('aria-pressed',personal.saved.includes(id));}}
-function openDetail(id){const r=all().find(x=>x.id===id);if(!r)return;selected=id;$('#detail-content').innerHTML=`<div class="modal-top"><span class="eyebrow">${esc(r.id.toUpperCase())} / ${esc(r.kind)}</span><button class="close" data-close="detail" aria-label="关闭详情">×</button></div><h2>${esc(r.title)}</h2><div class="detail-meta"><div><span>${esc(r.date_type||'记录日期')}</span>${esc(r.date)}</div><div><span>学校 / 范围</span>${esc(r.school)} · ${esc(r.scope)}</div><div><span>发言场合</span>${esc(r.occasion)}</div><div><span>材料类型</span>${esc(r.kind)}${r.uncertain?' · 有待核事项':''}</div></div>${r.text?`<div class="reader-label">公开文本 · ${r.text.replace(/\s/g,'').length.toLocaleString()} 字 <button id="font-size" class="outline">放大字号</button></div><article class="fulltext">${r.text.split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</article>`:`<h3>待补全文</h3><p class="detail-summary">${esc(r.summary)}</p>`}<div class="tags">${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><h3>来源与核实备注</h3><div class="notice">${esc(r.note||'暂无补充备注。')}</div><div class="source-list" style="margin-top:15px">${r.sources.map((s,i)=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(i===0?'打开来源页面':s.label)} ↗</a>`).join('')}</div><p class="subtle">公开版本的性质和日期疑点以篇前信息及来源备注为准。</p><h3>我的阅读笔记 <span class="subtle">/ 仅当前浏览器</span></h3><textarea id="note-input" class="notes" aria-label="我的阅读笔记" placeholder="记下你的理解、待核问题或找到的新线索…">${esc(personal.notes[id]||'')}</textarea><div class="detail-actions"><button id="detail-save" class="outline" aria-pressed="${personal.saved.includes(id)}">${personal.saved.includes(id)?'★ 已收藏':'☆ 收藏这篇'}</button><div><button id="edit-record" class="text-button">编辑档案</button><button id="save-note" class="primary">保存笔记</button></div></div>`;if(!$('#detail').open)$('#detail').showModal();$('#detail').scrollTop=0;history.replaceState(null,'','#'+encodeURIComponent(id));const fb=$('#font-size');if(fb)fb.onclick=()=>{$('.fulltext').classList.toggle('large');fb.textContent=$('.fulltext').classList.contains('large')?'标准字号':'放大字号';};$('#detail-save').onclick=()=>toggleSave(id);$('#save-note').onclick=()=>{personal.notes[id]=$('#note-input').value;if(persist())toast('笔记已保存到当前浏览器');render();};$('#edit-record').onclick=()=>{$('#detail').close();openEditor(r);};}
-function openEditor(r){const form=$('#edit-form');form.elements.school.innerHTML=schools.map(v=>`<option>${esc(v)}</option>`).join('');form.elements.kind.innerHTML=kinds.map(v=>`<option>${esc(v)}</option>`).join('');form.reset();form.elements.id.value=r?.id||'';$('#editor-title').textContent=r?'编辑档案':'新增档案';if(r){['title','date','year','school','scope','kind','occasion','summary','note'].forEach(k=>form.elements[k].value=r[k]||'');form.elements.url.value=r.sources[0]?.url||'';form.elements.tags.value=r.tags.join('，');form.elements.uncertain.checked=!!r.uncertain;}else{form.elements.year.value='2026';}$('#editor').showModal();$('#editor').scrollTop=0;}
-$('#edit-form').onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),url=safeUrl(d.url);if(url==='#'){toast('请填写有效的 HTTP 或 HTTPS 来源链接');return;}const old=all().find(x=>x.id===d.id);const r={...old,id:d.id||'local-'+Date.now(),title:d.title.trim(),date:d.date.trim(),year:d.year,school:d.school,scope:d.scope,kind:d.kind,occasion:d.occasion.trim(),summary:d.summary.trim(),note:d.note.trim(),tags:d.tags.split(/[,，、]/).map(t=>t.trim()).filter(Boolean),sources:[{label:'阅读来源',url},...(old?.sources.slice(1)||[])],uncertain:f.elements.uncertain.checked,updated:new Date().toISOString().slice(0,10)};if(!r.title||!r.date||!r.summary||!r.occasion){toast('请填写标题、日期、场合与概要');return;}personal.records=personal.records.filter(x=>x.id!==r.id).concat(r);const ok=persist();$('#editor').close();initFilters();resetFilters();setView('archive');if(ok)toast('档案已保存；可导出备份以便长期保留');openDetail(r.id);};
-function download(filename,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('#export').onclick=()=>{download('汉开言论档案_备份.json',JSON.stringify({format:'hankai-archive',version:1,exportedAt:new Date().toISOString(),records:all(),saved:personal.saved,notes:personal.notes},null,2),'application/json');toast('已导出全部档案、收藏与笔记');};
-$('#csv').onclick=()=>{const cell=x=>'"'+String(x??'').replace(/^[=+\-@]/,"'$&").replaceAll('"','""')+'"';const rows=[['编号','标题','发言时间','年份','学校','范围','材料类型','场合','概要','主题','来源','核实备注','阅读笔记'],...shown.map(r=>[r.id,r.title,r.date,r.year,r.school,r.scope,r.kind,r.occasion,r.summary,r.tags.join('、'),r.sources.map(s=>s.url).join('\n'),r.note,personal.notes[r.id]||''])];download('汉开发言_筛选结果.csv','\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast(`已导出 ${shown.length} 条筛选结果`);};
-$('#import-button').onclick=()=>$('#import-file').click();
-function validRecord(r){return r&&['id','title','date','year','school','scope','kind','occasion','summary','note'].every(k=>typeof r[k]==='string')&&/^20\d{2}$/.test(r.year)&&schools.includes(r.school)&&kinds.includes(r.kind)&&['汉开发言','校外发言','署名文章'].includes(r.scope)&&r.title.trim()&&Array.isArray(r.tags)&&r.tags.every(t=>typeof t==='string')&&Array.isArray(r.sources)&&r.sources.length&&r.sources.every(s=>s&&typeof s.url==='string'&&safeUrl(s.url)!=='#')&&!['__proto__','constructor','prototype'].includes(r.id);}
-$('#import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('备份文件超过5MB，请检查文件');const d=JSON.parse(await file.text());if(d.format!=='hankai-archive'||d.version!==1||!Array.isArray(d.records)||d.records.length>5000||!d.records.every(validRecord)||!Array.isArray(d.saved)||!d.saved.every(s=>typeof s==='string')||!d.notes||Array.isArray(d.notes)||typeof d.notes!=='object'||!Object.values(d.notes).every(n=>typeof n==='string'))throw Error('文件格式不正确，请选择本网站导出的JSON备份');if(!confirm(`将导入 ${d.records.length} 条档案；同编号档案和同篇笔记将以备份内容为准，其他内容保留。继续吗？`))return;const map=new Map(personal.records.map(r=>[r.id,r]));d.records.forEach(r=>map.set(r.id,r));personal.records=[...map.values()];personal.saved=[...new Set([...personal.saved,...d.saved])];personal.notes={...personal.notes,...d.notes};const ok=persist();initFilters();setView(view);if(ok)toast('备份已导入');}catch(err){toast(err.message||'导入失败');}finally{e.target.value='';}};
-$('#nav').onclick=e=>{const b=e.target.closest('[data-view]');if(b){resetFilters();setView(b.dataset.view);}};
-document.addEventListener('click',e=>{const close=e.target.closest('[data-close]');if(close)$('#'+close.dataset.close).close();const school=e.target.closest('[data-school]');if(school){resetFilters();$('#school').value=school.dataset.school;setView('archive');}const tag=e.target.closest('[data-topic]');if(tag){resetFilters();topic=tag.dataset.topic;setView('archive');}const detail=e.target.closest('[data-detail]');if(detail)openDetail(detail.dataset.detail);const save=e.target.closest('[data-save]');if(save)toggleSave(save.dataset.save);if(e.target.closest('#clear-topic')){topic='';render();}if(e.target.closest('#empty-reset'))resetFilters();});
-['#year','#school','#kind','#scope','#sort'].forEach(s=>$(s).onchange=render);$('#search').oninput=render;$('#reset').onclick=resetFilters;$('#add').onclick=()=>openEditor();$('#method-link').onclick=()=>setView('coverage');document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();if(!['archive','saved'].includes(view))setView('archive');$('#search').focus();}});
-$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
-initFilters();setView('archive');if(storageWarning)toast('未能读取本地备份，已显示初始目录。');
+(() => {
+const $ = (s, node=document) => node.querySelector(s);
+const $$ = (s, node=document) => [...node.querySelectorAll(s)];
+const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateOf = r => r.date.match(/^\d{4}(?:-\d\d){0,2}/)?.[0] || r.year;
+const byDate = (a,b) => dateOf(b).localeCompare(dateOf(a)) || a.id.localeCompare(b.id);
+const safe = u => {try {const url=new URL(u);return /^https?:$/.test(url.protocol)?url.href:''}catch{return ''}};
+const seed = window.ARCHIVE_SEED;
+const original = new Map(seed.map(r=>[r.id,r]));
+const book = seed.filter(r=>r.text);
+const anthology = '王占宝公开发言集';
+const topics = [
+ ['以美成美','看到别人的美好，也成全别人的美好。','sun'],
+ ['明辨与力行','怎样做选择，又怎样为选择负责？','compass'],
+ ['做好一件大事','从每一天的小事，谈到一生的志向。','peak'],
+ ['主动解决问题','从解答试题，走到发现和解决问题。','idea'],
+ ['良习与优长','养成好习惯，找到自己的长处。','leaf'],
+ ['教师与教育','从课堂到家庭，读懂教师与父母的角色。','book'],
+ ['学校的本来与未来','从创办书院的初衷，到每一年的校庆。','school'],
+ ['毕业与远行','写给即将离开校园、走向远方的学生。','boat']
+];
+const nav = [['home','首页'],['library','发言文集'],['topics','思想主题'],['years','十年年谱'],['quotes','经典语录'],['about','关于作者']];
+const divisions = {'一':'讲话与现场整理稿','二':'节录与交流记录','三':'署名文章','四':'重刊旧作'};
+const artId = document.body.dataset.article;
+const base = artId ? (location.protocol==='file:'?'index.html':'./') : '';
+const brand = `<a class="brand" href="${base}#home" aria-label="汉开教育 · 王占宝公开发言集首页"><img src="hankai-logo.png" alt="漢開教育" width="144" height="48"></a>`;
+const shapes = {
+ book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ search:'M17 17l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
+ save:'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z',
+ share:'M8.5 5H5a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h12a2 2 0 0 0 2-2v-3M11 13 21 3m-8 0h8v8',
+ copy:'M9 8h11v13H9zM15 5V3H4v13h2',
+ close:'M5 5l14 14M19 5 5 19',
+ left:'m15 5-7 7 7 7',right:'m9 5 7 7-7 7',down:'m5 9 7 7 7-7',
+ sun:'M5 15a7 7 0 1 1 14 0M2 17h20m-17 4h14M12 2v2M3 6l2 2m16-2-2 2',
+ moon:'M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z',
+ compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 17l3-7 7-3-3 7Z',
+ peak:'M1 19 10 4l9 15H1Zm14-9 2-3 6 12h-4M6 11l3 1 3-2 3 2',
+ idea:'M9 18v-2c0-2-4-3-4-8a7 7 0 0 1 14 0c0 5-4 6-4 8v2ZM10 22h4M12 17v-6M9 9l3 2 3-2',
+ leaf:'M4 21Q6 14 16 9M6 17C-1 6 13 6 21 3c0 9-3 18-15 14Z',
+ school:'M2 9 12 3l10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',
+ boat:'M2 15h20l-4 5H6l-4-5ZM12 15V2l8 10h-8M9 6 4 12h5',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+ calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 14h1m5 0h1m-7 3h1',
+ lines:'M4 5h16M4 12h16M4 19h16',pen:'M4 20l5-1L21 7l-4-4L5 15l-1 5Zm10-14 4 4',
+ check:'m4 12 5 5L20 6',filter:'M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8zm5 10h4v6h-4z',
+ pdf:'M6 3h8l5 5v13H5V3ZM14 3v6h5M8 13h8m-8 4h5'
+};
+function icon(id,size=20) {
+ return `<svg class="icon i-${id}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shapes[id]}"/></svg>`;
+}
+const storeKey='hankai-fulltext-archive-v2';
+const read=(key,defaultVal)=>{try{return JSON.parse(localStorage.getItem(key))??defaultVal}catch{return defaultVal}};
+const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{tell('此浏览器无法保存数据，请先导出备份。');return false}};
+let personal=read(storeKey,{records:[],saved:[],notes:{}});
+if(!Array.isArray(personal.records)||!Array.isArray(personal.saved)||!personal.notes) personal={records:[],saved:[],notes:{}};
+let prefs=read('hka-reading-v3',{size:20,line:2}), progress=read('hka-positions-v3',{});
+let current, section='', query, results=[], timer, readerEvent, scrollTick, activeQuote=3;
+const pop=$('#pop'), main=$('#main');
+const persist=()=>write(storeKey,personal);
+const isSaved=id=>personal.saved.includes(id);
+function catalog(){
+ const items=new Map(original);
+ for(const item of personal.records){
+   const src=original.get(item.id);
+   if(!src){items.set(item.id,item);continue}
+   // Rebuild legacy overrides on the current edition so old backup snapshots do not mask updated indexing.
+   const old=item.updated==='2026-12-02';
+   items.set(item.id,{...src,...item,text:src.text,page:src.page,part:src.part,number:src.number,quoteOrder:src.quoteOrder,
+     tags:old?src.tags:item.tags,summary:old?src.summary:item.summary,occasion:old?src.occasion:item.occasion,date_type:src.date_type,uncertain:src.uncertain||item.uncertain});
+ }
+ return [...items.values()];
+}
+const find=id=>catalog().find(r=>r.id===id);
+const url=(view,params={})=>{const p=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v)p.set(k,v)});return base+'#'+view+(p.size?'?'+p:'')};
+const articleUrl=(r,params={})=>{
+ if(!original.get(r.id)?.text) return url('record',{id:r.id,...params});
+ const qs=new URLSearchParams(Object.entries(params).filter(([,v])=>v));
+ return r.id+'.html'+(qs.size?'?'+qs:'');
+};
+const label=(r)=>r.date_type?.startsWith('发布')?'刊发':r.part==='四'?'原作':r.uncertain?'日期待核':'';
+const dateText=r=>r.date.replaceAll('-','.').replaceAll('\u00a0',' ');
+const cnDate=r=>r.date.replace(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/,(_,y,m,d)=>y+'年'+(m?+m+'月':'')+(d?+d+'日':''));
+const metaDate=r=>esc(dateText(r)+(label(r)?' '+label(r):''));
+const countWords=r=>r.text?.replace(/\s/g,'').length||0;
+const reads=()=>Object.entries(progress).sort((a,b)=>b[1].when-a[1].when).map(([id])=>find(id)).filter(r=>r?.text);
+function tell(msg){let el=$('#live');el.textContent=msg;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2700)}
+function mark(r,words=false){
+ const yes=isSaved(r.id);
+ const txt=yes?'已收藏':'收藏';
+ return `<button type="button" class="bookmark ${words?'words':''}" data-save="${esc(r.id)}" aria-pressed="${yes}" title="${yes?'取消收藏':'收藏'}" aria-label="${yes?'取消收藏':'收藏'}《${esc(r.title)}》">${icon('save',19)}${words?'<span>'+txt+'</span>':''}</button>`;
+}
+function header(view){
+ $('#header').innerHTML=`<div class="wrap headrow">${brand}
+ <nav aria-label="主要栏目">${nav.map(([key,name])=>`<a href="${url(key)}" ${key===view?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
+ <div class="head-tools"><button data-action="search" title="搜索文集" aria-label="搜索文集">${icon('search',21)}</button><i></i><a class="shelf" href="${url('shelf')}" ${view==='shelf'?'aria-current="page"':''}>${icon('save',19)}<span>我的书架</span></a></div></div>`;
+ $('#footer').innerHTML=`<div class="wrap foot"><div><strong>${anthology}</strong><span>汉开教育　·　2016—2026</span></div><div><a href="${url('about')}">编录说明</a><a href="${url('leads')}">待补线索</a><a href="speeches.pdf" download="王占宝公开发言集.pdf">下载文集</a><a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener">GitHub</a></div></div>`;
+}
+function title(txt,desc='',side=''){
+ return `<div class="pageheading"><div><h1>${esc(txt)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</div>${side}</div>`
+}
+const heading=(txt,action='')=>`<div class="secthead"><h2>${txt}</h2>${action}</div>`;
+const more=(text,href)=>`<a class="more" href="${href}">${text}${icon('right',15)}</a>`;
+const pdfButton=`<a class="btn soft" href="speeches.pdf" download="王占宝公开发言集.pdf">${icon('download',18)}下载文集 PDF</a>`;
+const chips=r=>r.tags.map(t=>`<a class="chip" href="${url('library',{topic:t})}">${esc(t)}</a>`).join('');
+const quotes=book.filter(r=>r.quoteOrder).sort((a,b)=>a.quoteOrder-b.quoteOrder);
+function quoteBox(){
+ const r=quotes[activeQuote];
+ return `<div class="quoteTop"><a class="side-title" href="#quotes">经典语录</a><div><button data-say="-1" aria-label="上一句">${icon('left',17)}</button><button data-say="1" aria-label="下一句">${icon('right',17)}</button></div></div>
+ <div class="smallquote" aria-live="polite"><span class="qmark" aria-hidden="true">“</span><blockquote>${esc(r.summary)}</blockquote>
+ <a href="${articleUrl(r,{quote:'1'})}" class="qsource">《${esc(r.title)}》</a><time>${metaDate(r)}</time></div>`
+}
+function home(){
+ const last=reads()[0];
+ const menu=`<a class="btn solid" href="${articleUrl(last||original.get('wx-001'),last?{resume:'1'}:{})}" ${last?'title="继续阅读《'+esc(last.title)+'》"':''}>${icon('book')}${last?'继续阅读':'开始阅读'}</a>${pdfButton}`;
+ const featuredList=[59,58,57,56,53,48].map(n=>find(book[n-1].id));
+ return `<section class="hero"><div class="wrap hero-in"><div class="overline">汉开教育 <b></b> 2016 — 2026</div>
+ <h1>${anthology}<span aria-hidden="true" class="seal">漢開</span></h1>
+ <p class="motto">明辨不惑，力行有品。</p>
+ <div class="hero-actions">${menu}</div></div></section>
+ <div class="wrap homegrid"><section>${heading('发言选读',more('全部 72 篇','#library'))}
+ <div class="reading-list">${featuredList.map(r=>row(r,'home')).join('')}</div>
+ <a class="all-link" href="#library">浏览全部文集${icon('right',16)}</a></section>
+ <aside class="homeaside"><section id="quote-window" class="quote-paper">${quoteBox()}</section>
+ <section class="home-topics">${heading('思想主题',more('全部主题','#topics'))}
+ <div class="home-taglist">${topics.map(([t,,sym])=>`<a href="${url('library',{topic:t})}">${icon(sym,18)}<span>${t}</span><small>${book.filter(r=>r.tags.includes(t)).length} 篇</small></a>`).join('')}</div></section>
+ <a class="years-link" href="#years">${icon('calendar')} 按年份浏览 <span>2016 — 2026</span></a></aside></div>`;
+}
 
-const deepId=decodeURIComponent(location.hash.slice(1));if(deepId)openDetail(deepId);
+const folded=s=>String(s).toLocaleLowerCase().replaceAll('漢','汉').replaceAll('開','开').replaceAll('書','书').replaceAll('學','学');
+const words=q=>[...new Set(folded(q||'').trim().split(/\s+/).filter(Boolean))].slice(0,12);
+function color(text,tokens=[]){
+ if(!tokens.length)return esc(text);
+ const low=folded(text), spans=[];
+ for(const t of tokens){if(!t)continue;let from=0,pos;while((pos=low.indexOf(t,from))!==-1){spans.push([pos,pos+t.length]);from=pos+t.length}}
+ let html='',end=0;
+ for(const [a,b] of spans.sort((x,y)=>x[0]-y[0]||y[1]-x[1])){if(a<end)continue;html+=esc(text.slice(end,a))+'<mark>'+esc(text.slice(a,b))+'</mark>';end=b}
+ return html+esc(text.slice(end));
+}
+function snippet(r,tokens){
+ if(!tokens.length||!r.text)return r.summary;
+ const t=r.text.replace(/\s+/g,' '),low=folded(t),i=tokens.map(s=>low.indexOf(s)).find(pos=>pos>=0);
+ if(i==null)return r.summary;
+ return (i>22?'…':'')+t.slice(Math.max(0,i-22),i+55)+(i+55<t.length?'…':'');
+}
+function row(r,mode='',q=''){
+ const tokens=words(q),src=articleUrl(r,{q}),resume=progress[r.id], a=mode==='home';
+ const meta=`<div class="metadata"><span>${metaDate(r)}</span><i></i><span>${esc(r.school)}</span><i></i><span>${esc(r.kind)}</span>${mode==='shelf'&&resume?`<span class="readpct">已读 ${Math.round(resume.ratio*100)}%</span>`:''}</div>`;
+ return `<article class="entry"><div class="entry-head"><h3><a href="${src}">${color(r.title,tokens)}</a></h3>${mark(r)}</div>
+ ${meta}<p class="snippet">${color(snippet(r,tokens),tokens)}</p>
+ ${mode==='shelf'&&personal.notes[r.id]?`<p class="note-preview">笔记 · ${color(personal.notes[r.id],tokens)}</p>`:''}
+ ${!a&&r.text?`<div class="row-foot">${chips(r)}<a class="page-ref" target="_blank" rel="noopener" href="speeches.pdf#page=${r.page}">PDF 第 ${r.page} 页</a></div>`:''}</article>`;
+}
+function options(values,selected,first=''){
+ return (first?`<option value="">${esc(first)}</option>`:'')+values.map(v=>{
+   const [id,txt]=Array.isArray(v)?v:[v,v];return `<option value="${esc(id)}"${String(id)===String(selected)?' selected':''}>${esc(txt)}</option>`;
+ }).join('')
+}
+const select=(name,values,label,defaultVal='')=>`<label class="select"><select name="${name}" aria-label="${label||'排序'}">${options(values,query.get(name)||defaultVal,label)}</select>${icon('down',15)}</label>`;
+const topicSelect=()=>select('topic',topics.map(a=>a[0]),'全部主题');
+const searchField=(what='搜索标题、全文、场合和笔记')=>`<label class="search-field">${icon('search',21)}<input type="search" name="q" aria-label="搜索档案" autocomplete="off" maxlength="100" placeholder="${what}" value="${esc(query.get('q'))}"></label>`;
+const empty=(s,action='')=>`<div class="empty"><h3>${s}</h3>${action}</div>`;
+const unique=vals=>[...new Set(vals.filter(Boolean))];
+function library(leads=false){
+ const list=catalog().filter(r=>leads?!r.text:!!r.text);
+ const years=unique(list.map(r=>r.year)).sort().reverse();
+ const split=leads?more('返回发言文集','#library'):more('待补线索 · '+seed.filter(r=>!r.text).length+' 条','#leads');
+ const heading=leads?title('待补线索','这些报道和活动记录尚缺可独立核对的发言正文。日期以现有线索为准。',split):
+ title('发言文集','59 篇讲话与现场整理稿，7 篇节录与交流记录，4 篇署名文章，2 篇重刊旧作。',split);
+ const sorting=[['new','时间由近及远'],['old','时间由远及近']];
+ if(!leads)sorting.push(['book','按 PDF 目录']);
+ return `<div class="wrap inner">${heading}
+ <form id="filters" class="filters" role="search"><div class="search-bar">${searchField(leads?'搜索活动、报道与笔记':undefined)}${select('sort',sorting,'','new')}</div>
+ <div class="filter-line">${leads?'':topicSelect()}${select('year',years,'全部年份') }${select('school',unique(list.map(r=>r.school)),'全部学校')}
+ ${leads?'':select('part',Object.entries(divisions),'全部分编')+select('kind',unique(list.map(r=>r.kind)),'材料类型')+select('scope',unique(list.map(r=>r.scope)),'全部范围')}
+ ${leads?'':'<button type="button" class="expand-filters" data-action="filters" aria-expanded="false">更多筛选</button>'}
+ <button type="button" class="clear" data-action="clear">重置</button></div></form>
+ <div id="matches"></div></div>`;
+}
+function renderResults(){
+ const leads=section==='leads', filters=$('#filters');
+ if(!filters)return;
+ const val=k=>query.get(k)||'',q=val('q'),tokens=words(q);
+ const toggle=$('.expand-filters',filters);
+ if(toggle){
+  const count=['school','part','kind','scope'].filter(k=>val(k)).length;
+  toggle.textContent=(toggle.getAttribute('aria-expanded')==='true'?'收起筛选':'更多筛选')+(count?' ('+count+')':'');
+ }
+ results=catalog().filter(r=>{
+  if(leads?!!r.text:!r.text)return false;
+  if(['kind','school','scope','year','part'].some(k=>val(k)&&r[k]!==val(k)))return false;
+  if(val('topic')&&!r.tags.includes(val('topic')))return false;
+  const hay=folded([r.title,r.date,r.school,r.occasion,r.kind,r.scope,r.summary,r.text,r.note,...r.tags,personal.notes[r.id]].join(' '));
+  return tokens.every(t=>hay.includes(t))
+ }).sort(val('sort')==='book'?(a,b)=>a.number-b.number:val('sort')==='old'?(a,b)=>byDate(b,a):byDate);
+ const txt=leads?' 条线索':' 篇';
+ $('#matches').innerHTML=`<div class="list-status"><span role="status">${val('topic')?esc(val('topic'))+' · ':''}共 ${results.length}${txt}</span>
+ <button class="muted" data-action="csv" ${results.length?'':'disabled'}>${icon('download',16)}导出结果</button></div>
+ <div class="catalog-list">${results.length?results.map(r=>row(r,'list',q)).join(''):empty('没有找到匹配的条目',`<button class="btn soft" data-action="clear">清除筛选</button>`)}</div>`;
+}
+function themePage(){
+ return `<div class="wrap inner">${title('思想主题','同一篇发言可以从不同主题进入。选择主题，按时间阅读相关原文。')}
+ <div class="topic-list">${topics.map(([t,description,symbol])=>{
+ const related=book.filter(r=>r.tags.includes(t));
+ return `<section class="topic"><div class="topic-title">${icon(symbol,27)}<h2><a href="${url('library',{topic:t})}">${t}</a></h2><small>${related.length} 篇</small></div>
+ <p>${description}</p><div class="topic-sample">${[related.at(-1),related[0]].map(r=>`<a href="${articleUrl(r)}"><time>${r.year}</time>${esc(r.title)}</a>`).join('')}</div>
+ <div class="topic-actions">${more('查看文集',url('library',{topic:t}))}${more('沿年谱读',url('years',{topic:t}))}</div></section>`;
+ }).join('')}</div></div>`;
+}
+function yearsPage(){
+ const topic=query.get('topic');
+ const all=book.filter(r=>!topic||r.tags.includes(topic)).sort((a,b)=>byDate(b,a));
+ const ys=unique(all.map(r=>r.part==='四'?'旧作':r.year));
+ const name=y=>y==='旧作'?'重刊旧作':y;
+ return `<div class="wrap inner">${title('十年年谱','从 2016 年创办书院的交流，到 2026 年的毕业寄语。两篇早年旧作另列。',topicSelect())}
+ <div class="timeline-layout"><nav class="year-nav" aria-label="跳到年份">${ys.map(y=>`<button data-year="${y}">${name(y)}</button>`).join('')}</nav>
+ <div class="timeline">${ys.map(y=>{
+ const list=all.filter(r=>(r.part==='四'?'旧作':r.year)===y);
+ return `<section id="year-${y}"><h2>${name(y)}<small>${list.length} 篇</small></h2>${list.map(r=>`<a class="time-row" href="${articleUrl(r)}"><time>${y==='旧作'?dateText(r):(dateText(r).slice(5)||'日期待核')}${label(r)&&dateText(r).length>4?'<em>'+label(r)+'</em>':''}</time><div><h3>${esc(r.title)}</h3><span>${esc(r.school)}　·　${esc(r.occasion!==r.kind?r.occasion:r.kind)}</span></div>${icon('right',17)}</a>`).join('')}</section>`;
+ }).join('')||empty('该主题暂无发言')}</div></div></div>`;
+}
+function quotesPage(){
+ const item=query.get('topic'),items=quotes.filter(r=>!item||r.tags.includes(item));
+ return `<div class="wrap inner">${title('经典语录','从文集中选读 24 段原话，点击篇名可回到原文中的对应段落。',topicSelect())}
+ <div class="quote-grid">${items.map(r=>`<article class="quote-card"><span class="qmark" aria-hidden="true">“</span><blockquote>${esc(r.summary)}</blockquote>
+ <a class="qsource" href="${articleUrl(r,{quote:'1'})}">《${esc(r.title)}》</a><div class="quote-bottom"><time>${metaDate(r)}</time><button data-quote="${r.id}">${icon('copy',16)}复制语录</button></div></article>`).join('')||empty('暂无匹配语录')}</div></div>`;
+}
+function about(){
+ return `<div class="wrap inner about">${title('关于作者')}
+ <div class="bio"><div class="author-name">王占宝<span>汉开教育</span></div>
+ <div class="body-copy"><p>王占宝，教育工作者。1982 年，他走上讲台。多年以后，在深圳汉开数理高中的第一个教师节，他重提初为人师的经历，谈起教师如何帮助学生成为美好的自己。</p>
+ <p>2016 年，王占宝在南京谈到创办汉开书院的设想。2021 年 8 月 31 日，他在深圳汉开数理高中的开校、开学典礼上，与首届学生一同迎接朝阳。两地的开学礼、升旗集会、教师节和毕业典礼，留下了这部文集里的许多篇章。</p>
+ <p class="source-line">延伸阅读　<a href="wx-043.html">成人之美</a>　<a href="wx-064.html">创办与教育理念</a>　<a href="sz-017.html">与太阳一同升起</a></p></div></div>
+ <div class="bio"><h2>编录说明</h2><div class="body-copy"><p>文集按公开版本整理，共 72 篇。其中 59 篇讲话与现场整理稿、7 篇公开节录与交流记录、4 篇署名文章，另收汉开重刊的早年旧作 2 篇。尚未取得独立正文的 <a href="#leads">30 条线索</a>单独列出。</p>
+ <p>日期优先采用发言或署文日期，仅有刊发日期、月份或年份时另作标注。原文中存疑之处保留原貌，核实说明随篇附后。主题由编录者归类，摘句取自各篇公开文本。</p>
+ <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 15 日。首页山水为意象插画。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
+}
+
+function shelf(){
+ const list=catalog(),recent=reads(),tab=query.get('tab')||'saved',local=list.filter(r=>personal.records.some(a=>a.id===r.id)&&!original.has(r.id));
+ const sets={saved:['我的收藏',list.filter(r=>isSaved(r.id))],recent:['最近阅读',recent],notes:['阅读笔记',list.filter(r=>personal.notes[r.id]?.trim())],local:['个人补录',local]};
+ const [,items]=sets[tab]||sets.saved;
+ return `<div class="wrap inner">${title('我的书架','收藏、阅读进度、笔记和补录保存在当前浏览器。',`<button class="btn soft" data-action="edit">${icon('pen',17)}新增档案</button>`)}
+ <nav class="tabs" aria-label="书架分类">${Object.entries(sets).map(([k,[v,s]])=>`<a href="${url('shelf',{tab:k})}" ${k===tab?'aria-current="page"':''}>${v} <small>${s.length}</small></a>`).join('')}</nav>
+ <div class="catalog-list">${items.length?items.map(r=>row(r,'shelf')).join(''):empty('这里还没有'+(sets[tab]||sets.saved)[0].replace('我的','')+'记录',more('去读一篇','#library'))}</div>
+ <div class="tools"><h2>个人资料备份</h2><p>更换设备或浏览器前，请导出备份。导入时可恢复收藏、笔记、阅读进度和个人补录。</p>
+ <div class="actions"><button class="btn soft" data-action="export">导出备份</button><button class="btn soft" data-action="import">导入备份</button><input hidden type="file" accept="application/json,.json" id="import-file"></div></div></div>`;
+}
+function headingPara(s){
+ return s.length<=36 && (/^([一二三四五六七八九十]+、|观点[一二三四五六七八九十]+[：:]|第[一二三四五六七八九十]+[章讲部分])/u.test(s)||/^([0-9]{2}|[壹贰叁肆伍陆柒捌玖拾])$/.test(s));
+}
+const readerStyles=()=>`--read-size:${Math.min(30,Math.max(16,Number(prefs.size)||20))}px;--leading:${Math.min(2.6,Math.max(1.6,Number(prefs.line)||2))}`;
+const currentPage=()=>document.documentElement.dataset.night==='on';
+function reader(r){
+ const isBook=original.get(r.id)?.text, src=original.get(r.id)||r;
+ const qs=artId?new URLSearchParams(location.search):query, quoting=qs.get('quote')==='1';
+ const tokens=quoting?[folded(src.summary)]:words(qs.get('q'));
+ const prev=book[r.number-2],next=book[r.number];
+ const text=r.text?.split(/\n{2,}/).map((s,i)=>{
+   const tag=headingPara(s)?'h2':'p';
+   return `<${tag} id="p-${i}">${color(s,tokens)}</${tag}>`;
+ }).join('');
+ const pdfLink=isBook?`<a class="pdf-ref" href="speeches.pdf#page=${r.page}" rel="noopener" target="_blank">${icon('pdf',17)}PDF 第 ${r.page} 页</a>`:'';
+ const info=r.occasion.trim()!==r.kind&&r.occasion!=='待补全文线索'?esc(r.occasion):'';
+ const source=r.sources.map(s=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(safe(s.url))}">${esc(s.label==='阅读来源'?'查看发布原文':s.label||'原文来源')}${icon('share',15)}</a>`).join('');
+ const navlink=(item,pos)=>item?`<a href="${articleUrl(item)}"><small>${pos}篇</small><span>${esc(item.title)}</span></a>`:'<span></span>';
+ const back=r.text?'library':original.has(r.id)?'leads':'shelf';
+ return `<div class="reader" style="${readerStyles()}">
+ <div class="read-tools"><div class="readwrap"><a class="back" href="${url(back,{q:qs.get('q')})}">${icon('left',18)}${qs.get('q')?'搜索结果':back==='library'?'文集目录':back==='leads'?'待补线索':'书架'}</a>
+ <div class="actions">${r.text?`<button data-action="settings" aria-label="阅读设置" title="字号与行距"><span class="aa">Aa</span></button>`:''}
+ <button data-action="night" aria-label="切换夜间模式" aria-pressed="${currentPage()}" title="日间与夜间">${icon(currentPage()?'sun':'moon',19)}</button>${mark(r)}
+ ${original.has(r.id)?`<button data-action="share" aria-label="复制本篇链接" title="复制本篇链接">${icon('share',19)}</button>`:''}</div>
+ </div><div id="progress"></div></div>
+ <article class="readwrap story"><header class="article-header">
+ <div class="eyeline">${esc(r.kind)}${r.part==='四'?'　·　原作重刊':''}</div><h1>${esc(r.title)}</h1>
+ ${info?`<p class="occasion">${info}</p>`:''}
+ <div class="byline"><span>${original.has(r.id)&&r.text?'王占宝　·　':''}${esc(r.school)}</span><span>${esc(cnDate(r))} ${esc(r.date_type||'线索日期')}</span>
+ ${r.text?`<span>${countWords(r).toLocaleString()} 字</span>`:''}${pdfLink}</div></header>
+ ${r.note||r.uncertain?`<aside class="annotation">${esc(r.note||'日期或题目有待核对。')}</aside>`:''}
+ <div id="match-nav" hidden></div>
+ <div class="prose" id="text">${text||`<p>${esc(r.summary)}</p>`}</div>
+ <div class="source-details"><div class="row-chips">${r.text?chips(r):''}</div><div class="origin">${source}${pdfLink}</div></div>
+ <div class="notes"><div class="labelrow"><label for="note-text">我的笔记</label><span id="note-state">仅在当前浏览器保存</span></div>
+ <textarea id="note-text" rows="3" placeholder="记下此刻的想法…">${esc(personal.notes[r.id]||'')}</textarea><div class="actions"><button data-action="note" class="btn solid">保存笔记</button><button class="muted" data-action="edit">编辑个人档案</button></div></div>
+ ${isBook?`<nav class="neighbors" aria-label="按文集目录翻页">${navlink(prev,'上一') }${navlink(next,'下一')}</nav>`:''}</article>
+ </div>`;
+}
+function track(){
+ const node=$('#text');if(!node||!current?.text)return;
+ const rect=node.getBoundingClientRect(),start=rect.top+window.scrollY-82;
+ const ratio=scrollY<=0?0:Math.min(1,Math.max(0,(scrollY-start)/Math.max(1,rect.height-innerHeight+110)));
+ return {id:current.id,ratio};
+}
+function updateProgress(save=false){
+ const info=track();if(!info)return;
+ $('#progress').style.width=info.ratio*100+'%';
+ if(save){progress[info.id]={ratio:info.ratio,when:Date.now()};write('hka-positions-v3',progress)}
+}
+function activateReader(){
+ if(!current.text)return;
+ const matches=$$('#text mark'),holder=$('#match-nav');
+ const jump=i=>{
+   $$('.found',main).forEach(n=>n.classList.remove('found'));
+   const node=matches[i];node.classList.add('found');
+   node.scrollIntoView({block:'center',behavior:'instant'});
+   if($('#slice'))$('#slice').textContent=(i+1)+' / '+matches.length;
+ };
+ const params=artId?new URLSearchParams(location.search):query;
+ if(matches.length>1&&params.has('q')){
+  holder.hidden=false;holder.innerHTML=`<span>正文匹配</span><small id="slice"></small><button aria-label="上一处匹配" data-step="-1">${icon('left',18)}</button><button aria-label="下一处匹配" data-step="1">${icon('right',18)}</button>`;
+  let place=0;
+  holder.onclick=e=>{const b=e.target.closest('[data-step]');if(!b)return;place=(place+Number(b.dataset.step)+matches.length)%matches.length;jump(place)};
+ }
+ const ratio=progress[current.id]?.ratio||0;
+ requestAnimationFrame(()=>{
+  if(!$('#text'))return;
+  if(matches.length)jump(0);
+  else if(location.hash.startsWith('#p-')&&document.getElementById(location.hash.slice(1)))document.getElementById(location.hash.slice(1)).scrollIntoView({block:'center'});
+  else if(ratio>0&&ratio<.997&&!params.has('quote')&&!params.has('q')){
+   const rect=$('#text').getBoundingClientRect();
+   scrollTo({top:rect.top+scrollY-82+ratio*Math.max(1,rect.height-innerHeight+110),behavior:'instant'});
+  }
+  updateProgress(true);
+ });
+}
+window.addEventListener('scroll',()=>{
+ if(!current?.text)return;
+ if(!scrollTick)scrollTick=requestAnimationFrame(()=>{updateProgress();scrollTick=null});
+ clearTimeout(readerEvent);readerEvent=setTimeout(()=>updateProgress(true),280);
+},{passive:true});
+window.addEventListener('pagehide',()=>updateProgress(true));
+function dialog(title,body){
+ pop.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${title}</h2><button data-action="close" aria-label="关闭">${icon('close')}</button></div>${body}`;
+ if(!pop.open)pop.showModal();
+}
+function changeType(key,value){
+ // Keep the visible match, or the same part of the central paragraph, in place while text reflows.
+ const mid=innerHeight/2;
+ const hit=$('#text mark.found'),box=hit?.getBoundingClientRect();
+ const node=box&&box.top<innerHeight&&box.bottom>92?hit:
+  $$('#text > *').find(el=>el.getBoundingClientRect().bottom>=mid);
+ const before=node?.getBoundingClientRect();
+ const frac=before?Math.max(0,Math.min(1,(mid-before.top)/Math.max(before.height,1))):0;
+ prefs[key]=Number(value);write('hka-reading-v3',prefs);
+ $('.reader').style.cssText=readerStyles();
+ if(node&&before.top<innerHeight&&scrollY>0){
+   const after=node.getBoundingClientRect();
+   scrollBy({top:after.top-before.top+frac*(after.height-before.height),behavior:'instant'});
+ }
+ updateProgress(true);
+}
+function settings(){
+ const control=(name,nums,current)=>nums.map(v=>`<button data-value="${v[0]}" data-pref="${name}" aria-pressed="${current===v[0]}">${v[1]}</button>`).join('');
+ dialog('阅读设置',`<div class="setting"><h3>字号</h3><div>${control('size',[[17,'小'],[20,'标准'],[23,'大'],[26,'特大']],prefs.size)}</div></div>
+ <div class="setting"><h3>行距</h3><div>${control('line',[[1.7,'紧凑'],[2,'标准'],[2.35,'宽松']],prefs.line)}</div></div><button class="btn solid" data-action="close">完成</button>`)
+}
+function copyText(text,msg){
+ const fallback=()=>{dialog('复制内容',`<textarea class="manual-copy" rows="5" readonly>${esc(text)}</textarea><p>长按或使用键盘复制所选内容。</p>`);$('.manual-copy').select()};
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>tell(msg),fallback);else fallback()
+}
+function backupFile(name,content,type){
+ const href=URL.createObjectURL(new Blob([content],{type}));
+ const link=document.createElement('a');link.href=href;link.download=name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(href),2000)
+}
+function csv(){
+ const rows=[['编号','标题','日期','日期性质','学校','材料类型','场合','原文摘句或说明','主题','PDF起始页','来源','核实备注','阅读笔记'],...results.map(r=>[r.id,r.title,r.date,r.date_type,r.school,r.kind,r.occasion,r.summary,r.tags.join('、'),r.page,r.sources.map(s=>s.url).join('\n'),r.note,personal.notes[r.id]])];
+ const value=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replaceAll('"','""')+'"';
+ backupFile('王占宝公开发言集_检索结果.csv','\uFEFF'+rows.map(row=>row.map(value).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+}
+function editRecord(r){
+ const vals=(key,items)=>options(unique([r?.[key],...items].filter(Boolean)),r?.[key]||items[0]);
+ dialog(r?'编辑个人档案':'新增个人档案',`<form id="editor"><p>改动保存在当前浏览器，仅供个人整理。</p>
+ <label>标题<input name="title" required maxlength="240" value="${esc(r?.title)}"></label>
+ <div class="fieldrow"><label>日期<input name="date" required maxlength="60" placeholder="年-月-日" value="${esc(r?.date)}"></label>
+ <label>年份<input name="year" type="number" min="1900" max="2100" required value="${esc(r?.year||new Date().getFullYear())}"></label></div>
+ <div class="fieldrow"><label>学校<select name="school">${vals('school',unique(seed.map(x=>x.school)).concat(['盐城汉开','淮安汉开','汉开教育集团']))}</select></label>
+ <label>范围<select name="scope">${vals('scope',['汉开发言','校外发言','署名文章'])}</select></label></div>
+ <label>材料类型<select name="kind">${vals('kind',['活动线索',...unique(seed.map(x=>x.kind))])}</select></label>
+ <label>场合<input name="occasion" required maxlength="240" value="${esc(r?.occasion)}"></label>
+ <label>来源链接<input type="url" name="url" required value="${esc(r?.sources[0]?.url)}"></label>
+ <label>摘句或说明<textarea name="summary" required maxlength="2000">${esc(r?.summary)}</textarea></label>
+ <label>主题标签<input name="tags" maxlength="300" value="${esc(r?.tags.join('，'))}" placeholder="用逗号分隔"></label>
+ <label>备注<textarea name="note" maxlength="2000">${esc(r?.note)}</textarea></label>
+ <label class="check"><input type="checkbox" name="uncertain" ${r?.uncertain?'checked':''}>日期或题目待核</label>
+ <div class="actions"><button class="btn solid" type="submit">保存档案</button><button type="button" data-action="close">取消</button></div></form>`);
+ $('#editor').onsubmit=e=>{
+  e.preventDefault();const a=Object.fromEntries(new FormData(e.target));
+  if(!safe(a.url)||!a.title.trim()){tell('请填写标题及有效的 http 或 https 链接');return}
+  const id=r?.id||'local-'+Date.now();
+  const rec={...r,...a,id,tags:a.tags.split(/[,，、]/).map(s=>s.trim()).filter(Boolean),sources:[{label:'查看发布原文',url:safe(a.url)},...(r?.sources.slice(1)||[])],uncertain:!!a.uncertain,updated:new Date().toISOString().slice(0,10)};
+  delete rec.url;
+  personal.records=personal.records.filter(x=>x.id!==id).concat(rec);
+  if(!persist())return;
+  pop.close();if(r)route();else location.hash=url('record',{id});tell('个人档案已保存')
+ };
+}
+const validID=s=>typeof s==='string'&&(original.has(s)||/^local-[\d-]+$/.test(s));
+function validRecord(r){return r&&validID(r.id)&&['title','date','year','school','scope','kind','occasion','summary','note'].every(k=>typeof r[k]==='string')&&Array.isArray(r.tags)&&r.tags.every(v=>typeof v==='string')&&Array.isArray(r.sources)&&r.sources.length&&r.sources.every(s=>safe(s.url))&&(!r.text||typeof r.text==='string')}
+async function loadBackup(file){
+ try{
+  if(!file||file.size>5*1024*1024)throw Error();
+  const d=JSON.parse(await file.text());
+  if(d.format!=='hankai-archive'||d.version!==1||!Array.isArray(d.records)||!d.records.every(validRecord)||!Array.isArray(d.saved)||!d.saved.every(validID)||!d.notes||!Object.entries(d.notes).every(([k,v])=>validID(k)&&typeof v==='string'))throw Error();
+  dialog('导入备份',`<p>备份中有 ${d.saved.length} 篇收藏、${Object.keys(d.notes).length} 条笔记。同一篇的个人修改和笔记将以备份为准。</p><div class="actions"><button id="import-ok" class="btn solid">确认导入</button><button data-action="close">取消</button></div>`);
+  $('#import-ok').onclick=()=>{
+   const map=new Map(personal.records.map(r=>[r.id,r]));
+   d.records.forEach(r=>{if(d.personalOnly||!original.has(r.id)||r.updated!=='2026-12-02')map.set(r.id,r)});
+   personal.records=[...map.values()];personal.saved=unique([...personal.saved,...d.saved]);personal.notes={...personal.notes,...d.notes};
+   for(const [k,v] of Object.entries(d.progress||{})){if(original.get(k)?.text&&v?.ratio>=0&&v.ratio<=1&&Number.isFinite(v.when))progress[k]=v}
+   if(!persist())return;write('hka-positions-v3',progress);pop.close();route();tell('备份已恢复');
+  }
+ }catch{tell('请使用本站导出的有效 JSON 备份文件')}
+}
+
+function applyFilters(){
+ const data=new FormData($('#filters'));query=new URLSearchParams();
+ for(const [k,v] of data)if(v&&!(k==='sort'&&v==='new'))query.set(k,v);
+ history.replaceState(history.state,'',url(section,Object.fromEntries(query)));
+ renderResults();
+}
+function search(){
+ dialog('搜索文集',`<form id="global-search" role="search">${searchField()}<div class="actions"><button class="btn solid">搜索</button></div></form>
+ <p class="suggest">常用主题</p><div class="row-chips">${topics.slice(0,5).map(([t])=>`<a href="${url('library',{topic:t})}" class="chip">${t}</a>`).join('')}</div>`);
+ const input=$('input',pop);input.focus();input.select();
+ $('#global-search').onsubmit=e=>{e.preventDefault();const q=input.value.trim();pop.close();const dest=url('library',{q});if(dest===location.hash)route();else location.href=dest}
+}
+function route(){
+ if(pop.open)pop.close();
+ clearTimeout(readerEvent);
+ current=null;
+ const [hash,raw]=location.hash.slice(1).split('?');
+ const direct=original.get(hash);query=new URLSearchParams(raw||'');
+ if(!artId&&direct){location.replace(articleUrl(direct,Object.fromEntries(query)));return}
+ section=artId?'reader':hash||'home';
+ if(!['library','shelf','about','topics','years','quotes','leads','record','reader'].includes(section))section='home';
+ if(section==='record'||section==='reader')current=find(artId||query.get('id'));
+ if((section==='record'||section==='reader')&&!current)section='library';
+ document.body.className='view-'+section;
+ header(current?'library':section);
+ const here=nav.find(item=>item[0]===section)?.[1]||({shelf:'我的书架',leads:'待补线索'})[section];
+ document.title=section==='home'?anthology+' · 汉开教育':(current?.title||here||'文集')+' · '+anthology;
+ main.innerHTML=current?reader(current):({library,home,topics:themePage,years:yearsPage,quotes:quotesPage,shelf,about,leads:()=>library(true)})[section]();
+ if($('#filters')){renderResults();$('#filters').onsubmit=e=>{e.preventDefault();applyFilters()}}
+ if($('#import-file'))$('#import-file').onchange=e=>{const f=e.target.files[0];if(f)loadBackup(f);e.target.value=''};
+ if(current)activateReader();
+}
+document.addEventListener('input',e=>{
+ if(e.target.matches('#filters input')&&!e.isComposing)applyFilters();
+ if(e.target.id==='note-text')$('#note-state').textContent='尚未保存';
+});
+document.addEventListener('compositionend',e=>{if(e.target.matches('#filters input'))applyFilters()});
+document.addEventListener('change',e=>{
+ if(e.target.matches('#filters select'))applyFilters();
+ else if(e.target.matches('select[name=topic]'))location.href=url(section,{topic:e.target.value});
+});
+function handle(action,btn){
+ switch(action){
+ case 'close':pop.close();break;
+ case 'search':search();break;
+ case 'filters':btn.setAttribute('aria-expanded',$('.filter-line').classList.toggle('expanded'));renderResults();break;
+ case 'clear':$('#filters').reset();$$('#filters select').forEach(s=>s.selectedIndex=0);$('#filters input').value='';applyFilters();break;
+ case 'csv':csv();break;
+ case 'settings':settings();break;
+ case 'night':{
+   const night=!currentPage();document.documentElement.dataset.night=night?'on':'off';write('hka-night',night);
+   btn.innerHTML=icon(night?'sun':'moon',19);btn.setAttribute('aria-pressed',night);break
+ }
+ case 'share':copyText(new URL(articleUrl(current),location.href).href,'已复制本篇链接');break;
+ case 'note':{
+   const value=$('#note-text').value;
+   if(value.trim())personal.notes[current.id]=value;else delete personal.notes[current.id];
+   if(persist()){$('#note-state').textContent='已保存在此浏览器';tell('笔记已保存')} break
+ }
+ case 'edit':editRecord(current);break;
+ case 'export':backupFile('汉开发言集_个人备份.json',JSON.stringify({format:'hankai-archive',version:1,personalOnly:true,exportedAt:new Date().toISOString(),...personal,progress},null,2),'application/json');break;
+ case 'import':$('#import-file').click();break;
+ }
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');
+ if(a?.classList.contains('skip')){e.preventDefault();main.focus();main.scrollIntoView();return}
+ if(a&&pop.open)pop.close();
+ if(a&&a.getAttribute('href')===location.hash){e.preventDefault();scrollTo(0,0)}
+ const btn=e.target.closest('button');if(!btn)return;
+ const d=btn.dataset;
+ if(d.action)handle(d.action,btn);
+ if(d.save){
+  const id=d.save,save=!isSaved(id);
+  personal.saved=save?[...personal.saved,id]:personal.saved.filter(s=>s!==id);
+  if(persist())tell(save?'已收藏到我的书架':'已取消收藏');
+  if(section==='shelf')route();else {
+   btn.setAttribute('aria-pressed',save);btn.title=save?'取消收藏':'收藏';btn.setAttribute('aria-label',btn.title+'《'+find(id).title+'》')
+  }
+ }
+ if(d.say){activeQuote=(activeQuote+Number(d.say)+quotes.length)%quotes.length;$('#quote-window').innerHTML=quoteBox();$('button[data-say="'+d.say+'"]').focus({preventScroll:true})}
+ if(d.year){document.getElementById('year-'+d.year)?.scrollIntoView({block:'start'});$$('[data-year]').forEach(x=>x.classList.toggle('active',x===btn))}
+ if(d.quote){const r=original.get(d.quote);copyText(r.summary+'\n——王占宝《'+r.title+'》 · '+cnDate(r)+'\n'+new URL(articleUrl(r,{quote:'1'}),location.href).href,'语录与出处已复制')}
+ if(d.pref){changeType(d.pref,d.value);$$('[data-pref="'+d.pref+'"]',pop).forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+});
+pop.addEventListener('click',e=>{if(e.target===pop){const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!pop.open&&!e.target.closest('input,select,textarea')){e.preventDefault();search()}
+});
+addEventListener('hashchange',()=>{
+ if(artId)return;
+ route();scrollTo({top:0,behavior:'instant'});main.focus({preventScroll:true})
+});
+addEventListener('pageshow',e=>{if(e.persisted&&!artId){personal=read(storeKey,personal);progress=read('hka-positions-v3',progress);document.documentElement.dataset.night=read('hka-night',false)?'on':'off';const y=scrollY;route();window.scrollTo(0,y)}});
+route();
+})();
