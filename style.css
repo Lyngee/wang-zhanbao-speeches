@@ -344,9 +344,9 @@ dialog .actions{margin-top:18px}
 .subtitle{font:700 1.26rem/1.55 var(--serif);letter-spacing:.015em;color:var(--ink);margin:19px 0 0}
 .pub-intro,.book-notes p{font:1.04rem/1.88 var(--serif);margin:9px 0 17px;text-wrap:pretty}
 .imprint{font-size:.84rem;line-height:1.88;color:var(--muted);margin-top:auto}
-.imprint>div:first-child{display:flex;flex-wrap:wrap}
+.imprint>div:first-child{display:flex;flex-wrap:wrap;column-gap:1em}
 .imprint span{white-space:nowrap}
-.imprint span+span:before{content:"·";margin:0 .46em}
+.pub-details h3 span,.pub-details .subtitle span{display:inline-block}
 .isbn{letter-spacing:.03em;font-variant-numeric:tabular-nums}
 .pub-links{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:.88rem;color:var(--muted)}
 .pub-links>a,.book-notes a,.catalog-note a{color:var(--accent)}
@@ -475,7 +475,27 @@ dialog .actions{margin-top:18px}
 .profile .role,.career time,.pub-links>a,.calendar{color:var(--muted)}
 .profile .role{font-size:.9rem}
 .featured-books,.earlier-books{display:block}
-.featured-books .pub,.earlier-books .pub{display:grid;grid-template-columns:44% 1fr;gap:52px;padding:25px 0 23px;border-top:1px solid var(--line)}
+.bibliography{--cover-width:clamp(114px,10.4vw,136px);--book-gap:clamp(23px,3vw,42px)}
+.featured-books .pub,.earlier-books .pub{display:grid;grid-template-columns:var(--cover-width) minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:var(--book-gap);padding:26px 0;border-top:1px solid var(--line);break-inside:avoid}
+.book-notes article{display:grid;grid-template-columns:var(--cover-width) minmax(0,1fr);align-items:center;gap:var(--book-gap);break-inside:avoid}
+.cover-zoom{display:block;width:100%;cursor:zoom-in}
+.cover-zoom img,.cover-view img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px #24354c19,0 3px 5px -2px #18283c26,2px 10px 16px -8px #14263840}
+.cover-zoom img{transition:transform .2s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .cover-zoom:hover img{transform:translateY(-3px)}
+}
+body:has(dialog[open] .cover-view){overflow:hidden}
+dialog:has(.cover-view){width:min(92vw,510px);padding:18px 24px 10px;max-height:94svh;border-radius:3px}
+dialog:has(.cover-view) .dialog-head{gap:10px;margin:0 0 18px}
+dialog:has(.cover-view) h2{font-size:clamp(1rem,4.5vw,1.28rem);text-wrap:balance}
+.cover-view{margin:0;text-align:center}
+.cover-view img{width:auto;max-width:100%;max-height:min(58svh,590px);margin:0 auto}
+.cover-view figcaption{margin:18px 0 12px;color:var(--muted);font-size:.86rem;text-wrap:balance}
+.cover-view a{color:var(--accent)}
+.cover-view a:hover{text-decoration:underline;text-underline-offset:4px}
+.cover-turn{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px}
+.cover-turn span{font:.98rem/1.5 var(--latin);letter-spacing:.08em;color:var(--muted)}
+.cover-turn button{min-height:44px;font-size:.94rem}
 .earlier-books .pub:first-child{border:0}
 .pub h3,.earlier-books h3{font:600 1.4rem/1.62 var(--serif);color:var(--text)}
 .pub .subtitle{font:1.07rem/1.7 var(--serif);margin:4px 0 0;color:var(--muted)}
@@ -507,8 +527,15 @@ dialog .actions{margin-top:18px}
  .topic{grid-template-columns:1fr 1fr}
  .topic-actions{grid-row:3;grid-column:1/3;display:flex;gap:20px;margin:9px 0 0}
 }
+@media(max-width:960px){
+ .bibliography{--cover-width:clamp(116px,18vw,145px)}
+ .featured-books .pub,.earlier-books .pub{grid-template-columns:var(--cover-width) minmax(0,1fr);row-gap:12px}
+ .pub .cover-zoom{grid-row:1/3}
+ .pub .imprint{margin-top:5px}
+ .book-notes{grid-template-columns:1fr}
+ .book-notes article+article{border-top:1px solid var(--line)}
+}
 @media(max-width:790px){
- .featured-books .pub,.earlier-books .pub{grid-template-columns:1fr;gap:10px}
  .quote-card{display:block}
  .topic,.topic-sample,.topic-actions{display:block}
  .topic-sample{margin:10px 0}
@@ -533,6 +560,16 @@ dialog .actions{margin-top:18px}
  .expand-filters{font-size:.8rem}
  .filters{margin-bottom:8px}
  .pub h3,.earlier-books h3,.quote-card blockquote{font-size:1.21rem}
+ .bibliography{--cover-width:clamp(82px,24.5vw,124px);--book-gap:clamp(14px,4.5vw,22px)}
+ .pub .cover-zoom{grid-row:auto}
+ .pub>div:last-child{grid-column:1/-1}
+ .pub h3,.pub .subtitle{line-height:1.5;text-wrap:balance}
+ .pub .subtitle{font-size:.96rem;font-weight:500}
+ .pub .imprint{font-size:.82rem;line-height:1.7;text-wrap:pretty}
+ .featured-books .pub,.earlier-books .pub{padding:22px 0;row-gap:16px}
+ .pub-intro{font-size:1.02rem}
+ .book-notes p{font-size:.97rem;margin:5px 0}
+ dialog:has(.cover-view){padding:14px 16px 8px}
  .books-lead{font-size:1.03rem}
  .profile .role{font-size:.82rem}
  .story{padding-top:23px}

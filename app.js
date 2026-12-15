@@ -285,59 +285,90 @@ const sources={
 };
 const publications=[
  {
-  name:'期待探索一种科学的育人理念',subtitle:'王占宝教育思想及其办学实践',
+  name:'期待探索一种科学的育人理念',cover:'cover-01.jpg',subtitle:'王占宝教育思想及其办学实践',
   credit:'王占宝 著',press:'江苏人民出版社',year:2022,pages:402,isbn:'978-7-214-26997-3',
   intro:'一所学校怎样理解学生的成长？从课程设计到学习评价，书中以办学实例讲述教育理念如何走进课堂。',
   source:'成都图书馆',href:'https://opac.cdclib.cn/opac/book/1003437690',read:'wx-062'
  },
  {
-  name:'期待创造一种独特的校园氛围',subtitle:'王占宝校园演讲录',
+  name:'期待创造一种独特的校园氛围',cover:'cover-02.jpg',coverSource:['南京汉开书院','https://www.hankaiacademy.com/st.asp?id=5483057&r_id=b_SYXW&type=a'],subtitle:'王占宝校园演讲录',
   credit:'王占宝 著',press:'江苏人民出版社',year:2022,pages:354,isbn:'978-7-214-26998-0',
   intro:'从南师附中的全校集会读起。近八十篇演讲，留下王占宝在开学、毕业等场合与学生、教师和家长的对话。',
   source:'成都图书馆',href:'https://opac.cdclib.cn/opac/book/1003169672',read:'sz-017'
  },
  {
-  name:'期待创办一所理想的民办学校',subtitle:'汉开书院成长录',
+  name:'期待创办一所理想的民办学校',cover:'cover-03.jpg',coverSource:['孔夫子旧书网（签名本实拍）','https://book.kongfz.com/270009/5276327821/'],subtitle:'汉开书院成长录',
   credit:'王占宝',press:'江苏人民出版社',year:2022,pages:416,isbn:'978-7-214-26996-6',
   intro:'汉开最初的六年，怎样从办学设想走到一间间教室？参与办学的教师、学生、家长和校友共同写下这段历程。',
   source:'Google 图书',href:'https://books.google.com/books?id=3Yla0AEACAAJ',read:'wx-004'
  },
  {
-  name:'国际视角下的学术性高中建设',credit:'王占宝、段会冬',press:'教育科学出版社',year:2016,pages:244,isbn:'978-7-5191-0410-8',
+  name:'国际视角下的学术性高中建设',cover:'cover-04.jpg',credit:'王占宝、段会冬',press:'教育科学出版社',year:2016,pages:244,isbn:'978-7-5191-0410-8',
   intro:'从美国、日本、英国、芬兰和新加坡等国的高中教育谈起，对照深圳中学培养创新人才的探索。',
   source:'三民书目',href:'https://www.sanmin.com.tw/product/index/005802911',read:'wx-047'
  },
  {
-  name:'创造未来',subtitle:'深圳科学高中创校纪略',credit:'王占宝 编著',press:'海天出版社',year:2015,isbn:'978-7-5507-1404-5',
+  name:'创造未来',cover:'cover-05.jpg',subtitle:'深圳科学高中创校纪略',credit:'王占宝 编著',press:'海天出版社',year:2015,isbn:'978-7-5507-1404-5',
   intro:'记录深圳科学高中创校的过程，回望一所新学校从筹建到开学的日子。',
   source:'版权页实拍（图三）',href:'https://book.kongfz.com/15720/6798808575/',read:'wx-051'
  },
  {
-  name:'学术性高中之路',subtitle:'思考与构建',credit:'王占宝 著',press:'华东师范大学出版社',year:2012,
+  name:'学术性高中之路',cover:'cover-06.jpg',subtitle:'思考与构建',credit:'王占宝 著',press:'华东师范大学出版社',year:2012,
   intro:'什么是学术性高中？王占宝结合深圳中学的办学实践，讲述他对这一问题的思考。',
   source:'深圳中学校庆报道',href:'https://www.shenzhong.net/textnewslist_24/3304.html',read:'wx-062'
  },
  {
-  name:'让优秀者更优秀',subtitle:'一位中学校长给学生的40篇箴言',credit:'王占宝 著',press:'江苏教育出版社',year:2010,pages:244,isbn:'978-7-5343-9655-7',
+  name:'让优秀者更优秀',cover:'cover-07.jpg',subtitle:'一位中学校长给学生的40篇箴言',credit:'王占宝 著',press:'江苏教育出版社',year:2010,pages:244,isbn:'978-7-5343-9655-7',
   intro:'选自王占宝在南师附中任校长期间的讲话，围绕学生怎样使用时间、面对选择和承担责任展开。',
   source:'三民书目',href:'https://www.sanmin.com.tw/product/index/001295292',read:'wx-025'
  }
 ];
 const bookNotes=[
- {name:'占宝话树人',intro:'深圳中学于 2015 年 3 月报道，王占宝委托校长助理向河源中学赠送此书 500 册。',source:'深圳中学赠书报道',href:'https://www.shenzhong.net/textnewslist_24/4149.html'},
- {name:'王占宝从教四十年掠影',intro:'深圳市汉开数理高中在校长简介中展示了这本纪念册的封面。',source:'深圳汉开校方书影',href:sources.school}
+ {name:'占宝话树人',cover:'cover-08.jpg',coverNote:'2016 年 1 月 · 总第四期',intro:'深圳中学于 2015 年 3 月报道，王占宝委托校长助理向河源中学赠送此书 500 册。',source:'深圳中学赠书报道',href:'https://www.shenzhong.net/textnewslist_24/4149.html'},
+ {name:'王占宝从教四十年掠影',cover:'cover-09.jpg',intro:'深圳市汉开数理高中在校长简介中展示了这本纪念册的封面。',source:'深圳汉开校方书影',href:sources.school}
 ];
 const external=(txt,href)=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(txt)}<span aria-hidden="true"> ↗</span></a>`;
 const bookTitle=b=>b.name+(b.subtitle?'：'+b.subtitle:'');
-const bookInfo=b=>[b.credit,b.press,b.year+' 年',b.pages&&b.pages+' 页'].filter(Boolean);
+const bookInfo=b=>[b.credit,b.press,b.year+' 年'+(b.pages?'　'+b.pages+' 页':'')].filter(Boolean);
+const bookLines=text=>esc(text).replace(/^(期待探索一种|期待创造一种|期待创办一所|国际视角下的|王占宝教育思想|一位中学校长)(.+)$/,'<span>$1</span><span>$2</span>');
 const citation=b=>`${b.credit}，《${bookTitle(b)}》，${b.press}，${b.year}年${b.pages?'，'+b.pages+'页':''}。${b.isbn?' ISBN '+b.isbn:''}`;
 function bookEntry(b,i){
  const r=original.get(b.read);
- return `<article class="pub"><div><h3>${b.name}</h3>${b.subtitle?`<p class="subtitle">${b.subtitle}</p>`:''}
- <div class="imprint">${bookInfo(b).join('　')}${b.isbn?'<br>ISBN '+b.isbn:''}</div></div>
+ return `<article class="pub">${bookCover(b,i)}<div class="pub-details"><h3>${bookLines(b.name)}</h3>${b.subtitle?`<p class="subtitle">${bookLines(b.subtitle)}</p>`:''}
+ <div class="imprint"><div>${bookInfo(b).map(part=>`<span>${esc(part)}</span>`).join('')}</div>${b.isbn?'ISBN '+b.isbn:''}</div></div>
  <div><p class="pub-intro">${b.intro}</p><a href="${articleUrl(r)}" class="related">读《${esc(r.title)}》</a>
  <div class="pub-links">${external(b.source,b.href)}<button data-action="citation" data-index="${i}" aria-label="复制《${b.name}》书目">复制书目</button></div></div></article>`;
 }
+const illustratedBooks=[...publications,...bookNotes];
+function coverImage(b){
+ return `<img src="${b.cover}" alt="《${esc(bookTitle(b))}》封面" width="480" height="648">`;
+}
+function bookCover(b,i){
+ return `<button class="cover-zoom" data-action="cover" data-index="${i}" aria-label="放大《${esc(b.name)}》封面" aria-haspopup="dialog" title="查看封面大图">${coverImage(b)}</button>`;
+}
+function openCover(index){
+ const total=illustratedBooks.length;
+ const i=(index+total)%total, b=illustratedBooks[i];
+ const [source,url]=b.coverSource||['深圳汉开',sources.school];
+ const active=pop.open?document.activeElement?.dataset.step:null;
+ dialog(esc(b.name),`<figure class="cover-view" data-index="${i}">
+   ${coverImage(b)}
+   <figcaption aria-live="polite">${b.coverNote?esc(b.coverNote)+' · ':''}书影来自${external(source,url)}</figcaption>
+  </figure>
+  <div class="cover-turn">
+   <button data-action="cover" data-step="prev" data-index="${i-1}">${icon('left',17)}上一册</button>
+   <span aria-live="polite">${i+1} / ${total}</span>
+   <button data-action="cover" data-step="next" data-index="${i+1}">下一册${icon('right',17)}</button>
+  </div>`);
+ if(active)$(`[data-step="${active}"]`,pop).focus({preventScroll:true});
+ else $('[data-action="close"]',pop).focus({preventScroll:true});
+}
+pop.addEventListener('keydown',e=>{
+ const view=$('.cover-view',pop);
+ if(!view||e.altKey||e.metaKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();
+ openCover(Number(view.dataset.index)+(e.key==='ArrowLeft'?-1:1));
+});
 function books(){
  const entries=publications.map(bookEntry);
  return `<div class="wrap inner bibliography">
@@ -345,12 +376,12 @@ function books(){
  <section class="trilogy">${heading('三份“作业”',external('新书首发报道',sources.launch))}
  <p class="books-lead">2022 年 5 月 17 日，王占宝在南京汉开书院首发三本书。他把这三份“作业”献给书院六周年校庆，一份谈办学，一份收录校园演讲，一份由师生、家长和校友共同写成。<a href="wx-038.html">读《作业与作品》${icon('right',15)}</a></p>
  <div class="featured-books">${entries.slice(0,3).join('')}</div>
- <p class="catalog-note">${external('查看校方展示的原书封面',sources.school)}</p></section>
+ <p class="catalog-note">${external('查看校方书影合照',sources.school)}</p></section>
  <section>${heading('早期著作与编著','<span class="period">2010 — 2016</span>')}
  <div class="earlier-books">${entries.slice(3).join('')}</div></section>
  <section>${heading('书影与赠阅记录')}
  <p class="catalog-note">以下两册暂未查到完整的出版信息。赠书报道的日期仅供查考。</p>
- <div class="book-notes">${bookNotes.map(b=>`<article><h3>${b.name}</h3><p>${b.intro}</p>${external(b.source,b.href)}</article>`).join('')}</div></section>
+ <div class="book-notes">${bookNotes.map((b,i)=>`<article>${bookCover(b,i+publications.length)}<div><h3>${b.name}</h3><p>${b.intro}</p>${external(b.source,b.href)}</div></article>`).join('')}</div></section>
  <div class="books-end">${more('关于王占宝','#about')}${more('浏览发言文集','#library')}</div></div>`;
 }
 
@@ -622,6 +653,7 @@ function handle(action,btn){
  case 'filters':btn.setAttribute('aria-expanded',$('.filter-line').classList.toggle('expanded'));renderResults();break;
  case 'clear':$('#filters').reset();$$('#filters select').forEach(s=>s.selectedIndex=0);$('#filters input').value='';applyFilters();break;
  case 'csv':csv();break;
+ case 'cover':openCover(Number(btn.dataset.index));break;
  case 'citation':copyText(citation(publications[Number(btn.dataset.index)]),'书目已复制');break;
  case 'settings':settings();break;
  case 'night':{
