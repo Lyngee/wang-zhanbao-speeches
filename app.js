@@ -20,7 +20,7 @@ const topics = [
  ['学校的本来与未来','从创办书院的初衷，到每一年的校庆。','school'],
  ['毕业与远行','写给即将离开校园、走向远方的学生。','boat']
 ];
-const nav = [['home','首页'],['library','发言文集'],['topics','思想主题'],['years','十年年谱'],['quotes','经典语录'],['about','关于作者']];
+const nav = [['home','首页'],['library','发言文集'],['topics','思想主题'],['years','十年年谱'],['quotes','经典语录'],['books','教育著作'],['about','关于作者']];
 const divisions = {'一':'讲话与现场整理稿','二':'节录与交流记录','三':'署名文章','四':'重刊旧作'};
 const artId = document.body.dataset.article;
 const base = artId ? (location.protocol==='file:'?'index.html':'./') : '';
@@ -94,9 +94,9 @@ function mark(r,words=false){
 }
 function header(view){
  $('#header').innerHTML=`<div class="wrap headrow">${brand}
- <nav aria-label="主要栏目">${nav.map(([key,name])=>`<a href="${url(key)}" ${key===view?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
+ <nav aria-label="主要栏目">${nav.map(([key,name])=>`<a href="${url(key)}" ${key===view?'aria-current="page"':''} aria-label="${name}"><span class="wide-name">${name}</span><span class="short-name">${name.slice(-2)}</span></a>`).join('')}</nav>
  <div class="head-tools"><button data-action="search" title="搜索文集" aria-label="搜索文集">${icon('search',21)}</button><i></i><a class="shelf" href="${url('shelf')}" ${view==='shelf'?'aria-current="page"':''}>${icon('save',19)}<span>我的书架</span></a></div></div>`;
- $('#footer').innerHTML=`<div class="wrap foot"><div><strong>${anthology}</strong><span>汉开教育　·　2016—2026</span></div><div><a href="${url('about')}">编录说明</a><a href="${url('leads')}">待补线索</a><a href="speeches.pdf" download="王占宝公开发言集.pdf">下载文集</a><a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener">GitHub</a></div></div>`;
+ $('#footer').innerHTML=`<div class="wrap foot"><div><strong>${anthology}</strong><span>汉开教育　·　2016—2026</span></div><div><a href="${url('about')}">关于作者</a><a href="${url('books')}">教育著作</a><a href="${url('leads')}">待补线索</a><a href="speeches.pdf" download="王占宝公开发言集.pdf">下载文集</a><a href="https://github.com/Lyngee/wang-zhanbao-speeches" target="_blank" rel="noopener">GitHub</a></div></div>`;
 }
 function title(txt,desc='',side=''){
  return `<div class="pageheading"><div><h1>${esc(txt)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</div>${side}</div>`
@@ -120,6 +120,7 @@ function home(){
  <h1>${anthology}<span aria-hidden="true" class="seal">漢開</span></h1>
  <p class="motto">明辨不惑，力行有品。</p>
  <div class="hero-actions">${menu}</div></div></section>
+ ${authorStrip()}
  <div class="wrap homegrid"><section>${heading('发言选读',more('全部 72 篇','#library'))}
  <div class="reading-list">${featuredList.map(r=>row(r,'home')).join('')}</div>
  <a class="all-link" href="#library">浏览全部文集${icon('right',16)}</a></section>
@@ -227,12 +228,118 @@ function quotesPage(){
  <div class="quote-grid">${items.map(r=>`<article class="quote-card"><span class="qmark" aria-hidden="true">“</span><blockquote>${esc(r.summary)}</blockquote>
  <a class="qsource" href="${articleUrl(r,{quote:'1'})}">《${esc(r.title)}》</a><div class="quote-bottom"><time>${metaDate(r)}</time><button data-quote="${r.id}">${icon('copy',16)}复制语录</button></div></article>`).join('')||empty('暂无匹配语录')}</div></div>`;
 }
+// Public bibliography. Notes about gifts and jacket photographs are kept separate.
+const sources={
+ school:'https://www.hankaischool.com/走进汉开/学校介绍/#xxjs-xzjj',
+ leadership:'https://www.hankaiacademy.com/ss.asp?r_id=r_GYHK&id=5269281&type=a&page=1',
+ schoolTalk:'https://www.hankaiacademy.com/st.asp?id=7708094&r_id=b_SYXW&type=a',
+ alumni:'https://xyzj.yctu.edu.cn/2021/0105/c1508a75568/page.htm',
+ launch:'https://quyu.jschina.com.cn/jrjj/202205/t20220517_7546597.shtml',
+};
+const publications=[
+ {
+  name:'期待探索一种科学的育人理念',subtitle:'王占宝教育思想及其办学实践',
+  credit:'王占宝 著',press:'江苏人民出版社',year:2022,pages:402,isbn:'978-7-214-26997-3',
+  intro:'一所学校怎样理解学生的成长？从课程设计到学习评价，书中以办学实例讲述教育理念如何走进课堂。',
+  source:'成都图书馆',href:'https://opac.cdclib.cn/opac/book/1003437690',read:'wx-062'
+ },
+ {
+  name:'期待创造一种独特的校园氛围',subtitle:'王占宝校园演讲录',
+  credit:'王占宝 著',press:'江苏人民出版社',year:2022,pages:354,isbn:'978-7-214-26998-0',
+  intro:'从南师附中的全校集会读起。近八十篇演讲，留下王占宝在开学、毕业等场合与学生、教师和家长的对话。',
+  source:'成都图书馆',href:'https://opac.cdclib.cn/opac/book/1003169672',read:'sz-017'
+ },
+ {
+  name:'期待创办一所理想的民办学校',subtitle:'汉开书院成长录',
+  credit:'王占宝',press:'江苏人民出版社',year:2022,pages:416,isbn:'978-7-214-26996-6',
+  intro:'汉开最初的六年，怎样从办学设想走到一间间教室？参与办学的教师、学生、家长和校友共同写下这段历程。',
+  source:'Google 图书',href:'https://books.google.com/books?id=3Yla0AEACAAJ',read:'wx-004'
+ },
+ {
+  name:'国际视角下的学术性高中建设',credit:'王占宝、段会冬',press:'教育科学出版社',year:2016,pages:244,isbn:'978-7-5191-0410-8',
+  intro:'从美国、日本、英国、芬兰和新加坡等国的高中教育谈起，对照深圳中学培养创新人才的探索。',
+  source:'三民书目',href:'https://www.sanmin.com.tw/product/index/005802911',read:'wx-047'
+ },
+ {
+  name:'创造未来',subtitle:'深圳科学高中创校纪略',credit:'王占宝 编著',press:'海天出版社',year:2015,isbn:'978-7-5507-1404-5',
+  intro:'记录深圳科学高中创校的过程，回望一所新学校从筹建到开学的日子。',
+  source:'版权页实拍（图三）',href:'https://book.kongfz.com/15720/6798808575/',read:'wx-051'
+ },
+ {
+  name:'学术性高中之路',subtitle:'思考与构建',credit:'王占宝 著',press:'华东师范大学出版社',year:2012,
+  intro:'什么是学术性高中？王占宝结合深圳中学的办学实践，讲述他对这一问题的思考。',
+  source:'深圳中学校庆报道',href:'https://www.shenzhong.net/textnewslist_24/3304.html',read:'wx-062'
+ },
+ {
+  name:'让优秀者更优秀',subtitle:'一位中学校长给学生的40篇箴言',credit:'王占宝 著',press:'江苏教育出版社',year:2010,pages:244,isbn:'978-7-5343-9655-7',
+  intro:'选自王占宝在南师附中任校长期间的讲话，围绕学生怎样使用时间、面对选择和承担责任展开。',
+  source:'三民书目',href:'https://www.sanmin.com.tw/product/index/001295292',read:'wx-025'
+ }
+];
+const bookNotes=[
+ {name:'占宝话树人',intro:'深圳中学于 2015 年 3 月报道，王占宝委托校长助理向河源中学赠送此书 500 册。',source:'深圳中学赠书报道',href:'https://www.shenzhong.net/textnewslist_24/4149.html'},
+ {name:'王占宝从教四十年掠影',intro:'深圳市汉开数理高中在校长简介中展示了这本纪念册的封面。',source:'深圳汉开校方书影',href:sources.school}
+];
+const external=(txt,href)=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(txt)}<span aria-hidden="true"> ↗</span></a>`;
+const bookTitle=b=>b.name+(b.subtitle?'：'+b.subtitle:'');
+const bookInfo=b=>[b.credit,b.press,b.year+' 年',b.pages&&b.pages+' 页'].filter(Boolean);
+const citation=b=>`${b.credit}，《${bookTitle(b)}》，${b.press}，${b.year}年${b.pages?'，'+b.pages+'页':''}。${b.isbn?' ISBN '+b.isbn:''}`;
+function bookEntry(b,i){
+ const featured=i<3,r=original.get(b.read);
+ const label=featured?`<div class="bookplate plate-${i}"><div class="book-paper"><span aria-hidden="true">王 占 宝</span><h3 aria-label="${b.name}"><span>${b.name.slice(0,6)}</span>${b.name.slice(6)}</h3><i aria-hidden="true"></i></div></div>`:`<span class="pub-year">${b.year}</span><h3>${b.name}</h3>`;
+ return `<article class="pub">${label}
+ <div class="pub-copy">${b.subtitle?`<p class="subtitle">${b.subtitle}</p>`:''}
+ <p class="pub-intro">${b.intro}</p>
+ <div class="imprint"><div>${bookInfo(b).map(info=>`<span>${info}</span>`).join('')}</div>
+ <div class="isbn">${b.isbn?'ISBN '+b.isbn:'暂未查到书号'}</div></div>
+ <div class="pub-links">${external(b.source,b.href)}<button data-action="citation" data-index="${i}" aria-label="复制《${b.name}》书目">${icon('copy',15)}复制书目</button></div>
+ <a class="pub-reading" href="${articleUrl(r)}"><span>相关阅读</span>《${esc(r.title)}》</a></div></article>`;
+}
+function books(){
+ const entries=publications.map(bookEntry);
+ return `<div class="wrap inner bibliography">
+ ${title('教育著作','收录王占宝的 7 本著作与编著，另附 2 册书影与赠阅记录。',`<a class="btn soft" href="books.txt" download="王占宝教育著作书目.txt">${icon('download',17)}下载书目</a>`)}
+ <section class="trilogy">${heading('三份“作业”',external('新书首发报道',sources.launch))}
+ <p class="books-lead">2022 年 5 月 17 日，王占宝在南京汉开书院首发三本书。他把这三份“作业”献给书院六周年校庆，一份谈办学，一份收录校园演讲，一份由师生、家长和校友共同写成。<a href="wx-038.html">读《作业与作品》${icon('right',15)}</a></p>
+ <div class="featured-books">${entries.slice(0,3).join('')}</div>
+ <p class="catalog-note">以上题签由本站设计。${external('查看校方展示的原书封面',sources.school)}</p></section>
+ <section>${heading('早期著作与编著','<span class="period">2010 — 2016</span>')}
+ <div class="earlier-books">${entries.slice(3).join('')}</div></section>
+ <section>${heading('书影与赠阅记录')}
+ <p class="catalog-note">以下两册暂未查到完整的出版信息。赠书报道的日期仅供查考。</p>
+ <div class="book-notes">${bookNotes.map(b=>`<article><h3>${b.name}</h3><p>${b.intro}</p>${external(b.source,b.href)}</article>`).join('')}</div></section>
+ <div class="books-end">${more('关于王占宝','#about')}${more('浏览发言文集','#library')}</div></div>`;
+}
+
+const portrait=mini=>`<span class="portrait${mini?' mini':''}"><img src="https://www.hankaiacademy.com/UploadFile/202405060201.jpg" alt="${mini?'':'王占宝在南京汉开书院发言'}" referrerpolicy="no-referrer" decoding="async"></span>`;
+function authorStrip(){
+ return `<section class="wrap author-strip" aria-label="作者与著作">
+ <a class="person" href="#about">${portrait(true)}<span><b>王占宝</b><small>汉开教育总校长<span>　·　南京汉开书院创院院长</span></small></span></a>
+ <div>${more('关于作者','#about')}${more('教育著作','#books')}</div></section>`;
+}
+const career=[
+ ['1982','在江苏建湖县上冈中学教语文。1993 年起任江苏省上冈高级中学校长。','wx-056'],
+ ['1999','出任南京市第十三中学校长，2001 年转任南京师范大学附属中学校长。'],
+ ['2010','到深圳中学任校长，探索学术性高中建设。其间担任深圳科学高中创校校长、万科梅沙书院首任院长。','wx-062'],
+ ['2016','创办南京汉开书院，担任创院院长。此后在淮安、盐城、深圳等地参与汉开办学。','wx-064'],
+ ['2021','担任深圳市汉开数理高中校长。8 月 31 日，在开校、开学典礼上迎接首届学生。','sz-017'],
+ ['2022','从教四十年，在南京汉开书院首发三本教育著作。','wx-038'],
+ ['2026','汉开书院十周年，在明辨大厅与师生、家长一起重温创校时的提问。','wx-004']
+];
 function about(){
- return `<div class="wrap inner about">${title('关于作者')}
- <div class="bio"><div class="author-name">王占宝<span>汉开教育</span></div>
- <div class="body-copy"><p>王占宝，教育工作者。1982 年，他走上讲台。多年以后，在深圳汉开数理高中的第一个教师节，他重提初为人师的经历，谈起教师如何帮助学生成为美好的自己。</p>
- <p>2016 年，王占宝在南京谈到创办汉开书院的设想。2021 年 8 月 31 日，他在深圳汉开数理高中的开校、开学典礼上，与首届学生一同迎接朝阳。两地的开学礼、升旗集会、教师节和毕业典礼，留下了这部文集里的许多篇章。</p>
- <p class="source-line">延伸阅读　<a href="wx-043.html">成人之美</a>　<a href="wx-064.html">创办与教育理念</a>　<a href="sz-017.html">与太阳一同升起</a></p></div></div>
+ return `<div class="wrap inner about">${title('关于作者','',more('教育著作','#books'))}
+ <section class="bio profile"><figure>${portrait(false)}<figcaption>${external('南京汉开书院 · 2024.05.06',sources.schoolTalk)}</figcaption></figure>
+ <div class="body-copy"><h2 class="author-name">王占宝</h2>
+ <p class="role"><span>汉开教育总校长</span><span>南京汉开书院创院院长</span><span>深圳市汉开数理高中校长</span></p>
+ <p>王占宝，教育社会学博士，享受国务院特殊津贴专家。1982 年在江苏建湖走上讲台，从一名语文教师做起，后历任上冈高中、南京十三中、南师附中、深圳中学校长。</p>
+ <p>2016 年 5 月 6 日，南京汉开书院借用行知学校的礼堂举办办学发布会。王占宝请在场的人想一想，等首届初一学生研究生毕业时，<a href="wx-025.html">“怎样的人可谓人才，怎样的人生可谓幸福？”</a></p>
+ <p>“致未来的自己”后来成为汉开每年校庆的一门课。十年后，王占宝在这门课的封存仪式上，再次向师生和家长提出了这两个问题。<a href="wx-004.html">读《精而美，赢未来》</a></p></div></section>
+ <section class="bio career"><div><h2>从教经历</h2><p>沿着年份读相关发言</p></div>
+ <div><ol>${career.map(([year,text,id])=>`<li><time>${year}</time><div>${text}${id?`<a href="${articleUrl(original.get(id))}">《${esc(original.get(id).title)}》${icon('right',14)}</a>`:''}</div></li>`).join('')}</ol>
+ <div class="profile-sources"><span>履历来源</span>${external('南京汉开书院',sources.leadership)}${external('深圳汉开数理高中',sources.school)}${external('盐城师范学院',sources.alumni)}${external('从教往事','https://www.sohu.com/a/552399069_380485')}</div></div></section>
+ <section class="bio author-books"><h2>教育著作</h2><div class="body-copy">
+ <p>想读王占宝对学生讲的话，可以从《让优秀者更优秀》和《期待创造一种独特的校园氛围》读起。想了解汉开是怎样办起来的，可以翻开《期待创办一所理想的民办学校》，听听教师、学生、家长和校友的讲述。</p>
+ <a href="#books" class="btn soft">${icon('book',18)}浏览全部书目${icon('right',16)}</a></div></section>
  <div class="bio"><h2>编录说明</h2><div class="body-copy"><p>文集按公开版本整理，共 72 篇。其中 59 篇讲话与现场整理稿、7 篇公开节录与交流记录、4 篇署名文章，另收汉开重刊的早年旧作 2 篇。尚未取得独立正文的 <a href="#leads">30 条线索</a>单独列出。</p>
  <p>日期优先采用发言或署文日期，仅有刊发日期、月份或年份时另作标注。原文中存疑之处保留原貌，核实说明随篇附后。主题由编录者归类，摘句取自各篇公开文本。</p>
  <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 15 日。首页山水为意象插画。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
@@ -276,7 +383,7 @@ function reader(r){
  <article class="readwrap story"><header class="article-header">
  <div class="eyeline">${esc(r.kind)}${r.part==='四'?'　·　原作重刊':''}</div><h1>${esc(r.title)}</h1>
  ${info?`<p class="occasion">${info}</p>`:''}
- <div class="byline"><span>${original.has(r.id)&&r.text?'王占宝　·　':''}${esc(r.school)}</span><span>${esc(cnDate(r))} ${esc(r.date_type||'线索日期')}</span>
+ <div class="byline"><span>${original.has(r.id)&&r.text?`<a class="by-author" href="${url('about')}">王占宝</a>　·　`:''}${esc(r.school)}</span><span>${esc(cnDate(r))} ${esc(r.date_type||'线索日期')}</span>
  ${r.text?`<span>${countWords(r).toLocaleString()} 字</span>`:''}${pdfLink}</div></header>
  ${r.note||r.uncertain?`<aside class="annotation">${esc(r.note||'日期或题目有待核对。')}</aside>`:''}
  <div id="match-nav" hidden></div>
@@ -435,14 +542,19 @@ function route(){
  const direct=original.get(hash);query=new URLSearchParams(raw||'');
  if(!artId&&direct){location.replace(articleUrl(direct,Object.fromEntries(query)));return}
  section=artId?'reader':hash||'home';
- if(!['library','shelf','about','topics','years','quotes','leads','record','reader'].includes(section))section='home';
+ if(!['library','shelf','about','books','topics','years','quotes','leads','record','reader'].includes(section))section='home';
  if(section==='record'||section==='reader')current=find(artId||query.get('id'));
  if((section==='record'||section==='reader')&&!current)section='library';
  document.body.className='view-'+section;
  header(current?'library':section);
  const here=nav.find(item=>item[0]===section)?.[1]||({shelf:'我的书架',leads:'待补线索'})[section];
  document.title=section==='home'?anthology+' · 汉开教育':(current?.title||here||'文集')+' · '+anthology;
- main.innerHTML=current?reader(current):({library,home,topics:themePage,years:yearsPage,quotes:quotesPage,shelf,about,leads:()=>library(true)})[section]();
+ main.innerHTML=current?reader(current):({library,home,topics:themePage,years:yearsPage,quotes:quotesPage,shelf,about,books,leads:()=>library(true)})[section]();
+ const photo=$('.portrait img',main);
+ if(photo){
+  const hidePhoto=()=>{const frame=photo.closest('.portrait');frame.hidden=true;const figure=frame.closest('figure');if(figure){figure.hidden=true;figure.parentNode.classList.add('no-photo')}};
+  if(photo.complete&&!photo.naturalWidth)hidePhoto();else photo.addEventListener('error',hidePhoto,{once:true});
+ }
  if($('#filters')){renderResults();$('#filters').onsubmit=e=>{e.preventDefault();applyFilters()}}
  if($('#import-file'))$('#import-file').onchange=e=>{const f=e.target.files[0];if(f)loadBackup(f);e.target.value=''};
  if(current)activateReader();
@@ -463,6 +575,7 @@ function handle(action,btn){
  case 'filters':btn.setAttribute('aria-expanded',$('.filter-line').classList.toggle('expanded'));renderResults();break;
  case 'clear':$('#filters').reset();$$('#filters select').forEach(s=>s.selectedIndex=0);$('#filters input').value='';applyFilters();break;
  case 'csv':csv();break;
+ case 'citation':copyText(citation(publications[Number(btn.dataset.index)]),'书目已复制');break;
  case 'settings':settings();break;
  case 'night':{
    const night=!currentPage();document.documentElement.dataset.night=night?'on':'off';write('hka-night',night);
