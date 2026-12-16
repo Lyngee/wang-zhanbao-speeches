@@ -33,6 +33,7 @@ const artId = document.body.dataset.article;
 const base = artId ? (location.protocol==='file:'?'index.html':'./') : '';
 const brand = `<a class="brand" href="${base}#home" aria-label="汉开教育 · ${siteName}首页"><img src="hankai-logo.png" alt="漢開教育" width="144" height="48"></a>`;
 const shapes = {
+ play:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8.2l5.8 3.8-5.8 3.8Z',
  menu:'M3 6h18M3 12h18M3 18h18',next:'M3 12h17m-6-6 6 6-6 6',
  book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
@@ -170,6 +171,7 @@ function home(){
   <div class="front-copy"><div class="intro-label">卷首选读</div>
    <blockquote><a href="${leadUrl}">怎样的人可谓人才，<br>怎样的人生可谓幸福？</a></blockquote>
    <div class="speech-link"><a href="#about">王占宝</a><a href="${leadUrl}">《未来，我来！》${icon('next',22)}</a></div>
+   <a class="talks-link" href="#talks">${icon('play',19)}王占宝校长谈教育<span>6 段影像</span></a>
    ${last?`<a class="resume-link" href="${articleUrl(last,{resume:1,from:'home'})}">${icon('book',16)}<span>继续阅读《${esc(last.title)}》</span></a>`:''}
   </div>
   <figure><a class="at-event" href="${leadUrl}" aria-label="阅读《未来，我来！》"><img src="wang-2024.jpg" alt="王占宝在南京汉开书院建校八周年纪念会上发言" fetchpriority="high"></a>
@@ -418,6 +420,64 @@ function books(){
 
 const portrait=mini=>`<span class="portrait${mini?' mini':''}"><img src="wang-2024.jpg" alt="${mini?'':'王占宝在南京汉开书院发言'}" referrerpolicy="no-referrer" decoding="async"></span>`;
 
+// The host, poster and media paths are taken from the school's public page.
+// The reading links are thematic selections, not video transcripts.
+const filmRoot='https://szhka-1308065931.cos.ap-guangzhou.myqcloud.com/wp-content/uploads/2025/12/';
+const films=[
+ {key:3,file:'王校长谈理想树',name:'种下一棵理想树',seconds:109,vertical:true,articles:['wx-049','wx-027','hka-014']},
+ {key:1,file:'像一棵果树一样成长',name:'像一棵果树一样成长',seconds:283,vertical:true,articles:['wx-043']},
+ {key:2,file:'校长面对面-面向未来、追求增值的高中教育',name:'面向未来、追求增值的高中教育',seconds:900,articles:['wx-047']},
+ {key:5,file:'王校长讲办学理念',name:'汉开的办学理念是什么？',seconds:93,articles:['wx-037']},
+ {key:4,file:'如何办民办里的深中？王校来给你答案啦',name:'如何办民办里的“深中”？',seconds:134,vertical:true,articles:['wx-062']},
+ {key:6,file:'王占宝校长解读深圳市汉开数理高中的办学定位',name:'深圳汉开数理高中的办学定位',seconds:73,articles:['sz-017']}
+];
+const filmTime=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+const playButton=(film,featured=false)=>{
+ const length=filmTime(film.seconds);
+ const preview=featured?`<span class="film-poster"><img alt="" src="${filmRoot}zjhk_xxjs_tjy${film.key}.jpg" referrerpolicy="no-referrer" loading="lazy" width="1258" height="746"><span class="film-badge">${icon('play',19)}${length}</span></span>`:'';
+ return `<button class="film-button" type="button" aria-haspopup="dialog" data-action="film" data-key="${film.key}" aria-label="播放《${esc(film.name)}》，时长 ${length}">${preview}<span>${esc(film.name)}</span>${featured?'':`<span class="film-clock">${icon('play',18)}${length}</span>`}</button>`;
+};
+function parallelReading(film){
+ return `<div class="film-reading"><span>相关发言</span>${film.articles.map(id=>{
+   const r=original.get(id);
+   const shortTitle=r.title.split('——')[0].replace(/……$/,'');
+   return `<a href="${articleUrl(r,{from:'talks'})}" title="${esc(r.occasion)}">${film.articles.length>1?`<time>${r.year}</time>`:''}《${esc(shortTitle)}》</a>`;
+ }).join('')}</div>`;
+}
+function talks(){
+ const [lead,...others]=films;
+ return `<section id="talks" class="talks" aria-labelledby="talks-title">
+ <header class="secthead"><h2 id="talks-title">王占宝校长谈教育</h2>
+  <div class="film-source">${films.length} 段影像<span>影像来源</span>${external('深圳市汉开数理高中',sources.school)}</div>
+ </header>
+ <div class="film-columns">
+  <article class="film-lead">
+   <h3>${playButton(lead,true)}</h3>
+   <div class="film-date"><time datetime="2025-03-12">2025 年 3 月 12 日</time>　深圳汉开</div>
+   <p>从南京到深圳，汉开师生一起种树。<br>几年过去，树长高了，人呢？</p>
+   ${parallelReading(lead)}
+  </article>
+  <div class="film-others">${others.map(film=>`<article><h3>${playButton(film)}</h3>${film.key===1?'<p class="film-question">新教师问，课堂上学生纪律不好怎么办？</p>':''}${parallelReading(film)}</article>`).join('')}</div>
+ </div>
+ </section>`;
+}
+function playFilm(key){
+ const film=films.find(f=>f.key===key);
+ if(!film)return;
+ const src=filmRoot+encodeURIComponent(film.key+'.'+film.file+'.mp4');
+ dialog(esc(film.name),`<div class="film-player${film.vertical?' vertical':''}">
+   <video controls playsinline preload="none" aria-label="${esc(film.name)}" src="${src}"></video>
+   <p role="status" hidden>暂时无法播放，请到下方的校方原页观看。</p>
+   ${parallelReading(film)}
+   <div class="film-credit">${external('深圳市汉开数理高中 · 校方原页',sources.school)}${external('单独打开视频',src)}</div>
+ </div>`);
+ const player=$('video',pop);
+ const stop=()=>{player.pause();player.removeAttribute('src');player.load()};
+ pop.addEventListener('close',stop,{once:true});
+ player.addEventListener('error',()=>{if(player.hasAttribute('src'))$('.film-player [role="status"]',pop).hidden=false},{once:true});
+ player.play().catch(()=>{ /* Browser may require its native play button. */ });
+}
+
 const career=[
  ['1982','在江苏建湖县上冈中学教语文。1993 年起任江苏省上冈高级中学校长。','wx-056'],
  ['1999','出任南京市第十三中学校长，2001 年转任南京师范大学附属中学校长。'],
@@ -432,9 +492,21 @@ function about(){
  <section class="bio profile"><figure>${portrait(false)}<figcaption>${external('南京汉开书院 · 2024.05.06',sources.schoolTalk)}</figcaption></figure>
  <div class="body-copy"><h2 class="author-name">王占宝</h2>
  <p class="role"><span>汉开教育总校长</span><span>南京汉开书院创院院长</span><span>深圳市汉开数理高中校长</span></p>
- <p>王占宝，教育社会学博士，享受国务院特殊津贴专家。1982 年在江苏建湖走上讲台，从一名语文教师做起，后历任上冈高中、南京十三中、南师附中、深圳中学校长。</p>
- <p>2016 年 5 月 6 日，南京汉开书院借用行知学校的礼堂举办办学发布会。王占宝请在场的人想一想，等首届初一学生研究生毕业时，<a href="wx-025.html">“怎样的人可谓人才，怎样的人生可谓幸福？”</a></p>
- <p>“致未来的自己”后来成为汉开每年校庆的一门课。十年后，王占宝在这门课的封存仪式上，再次向师生和家长提出了这两个问题。<a href="wx-004.html">读《精而美，赢未来》</a></p></div></section>
+ <p>1982 年，王占宝在江苏建湖县上冈中学教语文。后来，他先后担任上冈高中、南京十三中、南师附中和深圳中学的校长。</p>
+ <p>2016 年，他回到南京创办汉开书院。5 月 6 日，办学发布会在借来的礼堂里举行。首届初一新生还没入学，他已在想象十三年后他们读完研究生时的世界。</p>
+ <p class="school-question"><a href="wx-025.html"><span>“怎样的人可谓人才，</span><wbr><span>怎样的人生可谓幸福？”</span></a></p>
+ <p>十年后，师生和家长相聚在汉开书院自己的明辨大厅。校庆课<a href="wx-004.html">“致未来的自己”</a>上，王占宝又问起了这两个问题。</p>
+ <div class="bio-note">教育社会学博士，享受国务院特殊津贴。曾任国培计划首届名校长领航班导师、南京师范大学教育硕士研究生导师。</div>
+ <details class="appointments"><summary>学术及社会任职${icon('down',15)}</summary>
+  <dl>
+   <div><dt>兼职教授</dt><dd>华南师范大学基础教育培训与研究院、西南大学</dd></div>
+   <div><dt>副会长</dt><dd>中国创新人才教育研究会</dd></div>
+   <div><dt>副理事长</dt><dd>中国教育学会高中教育专业委员会</dd></div>
+   <div><dt>副院长</dt><dd>北京圣陶教育发展与创新研究院</dd></div>
+  </dl>
+  以上任职据${external('深圳市汉开数理高中校长简介',sources.school)}整理。
+ </details></div></section>
+ ${talks()}
  <section class="bio career"><div><h2>从教经历</h2><p>沿着年份读相关发言</p></div>
  <div><ol>${career.map(([year,text,id])=>`<li><time>${year}</time><div>${text}${id?`<a href="${articleUrl(original.get(id))}">《${esc(original.get(id).title)}》${icon('right',14)}</a>`:''}</div></li>`).join('')}</ol>
  <div class="profile-sources"><span>履历来源</span>${external('南京汉开书院',sources.leadership)}${external('深圳汉开数理高中',sources.school)}${external('盐城师范学院',sources.alumni)}${external('从教往事','https://www.sohu.com/a/552399069_380485')}</div></div></section>
@@ -443,7 +515,8 @@ function about(){
  <a href="#books" class="btn soft">${icon('book',18)}浏览全部书目${icon('right',16)}</a></div></section>
  <div class="bio" id="edition-notes"><h2>编录说明</h2><div class="body-copy"><p>文集按公开版本整理，共 72 篇。其中 59 篇讲话与现场整理稿、7 篇公开节录与交流记录、4 篇署名文章，另收汉开重刊的早年旧作 2 篇。尚未取得独立正文的 <a href="#leads">30 条线索</a>单独列出。</p>
  <p>日期优先采用发言或署文日期，仅有刊发日期、月份或年份时另作标注。原文中存疑之处保留原貌，核实说明随篇附后。主题由编录者归类，摘句取自各篇公开文本。</p>
- <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 15 日。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
+ <p>另列深圳市汉开数理高中官网的 6 段影像。各段所附发言供同题阅读，影像单独编目，不计入 72 篇文集。</p>
+ <p>正文资料核对至 2026 年 11 月 17 日，网页更新于 2026 年 12 月 16 日。</p><div class="actions">${pdfButton}<a href="manuscript.md" download="王占宝公开发言集.md" class="text-link">下载可编辑全文稿</a></div></div></div></div>`;
 }
 
 function shelf(){
@@ -474,9 +547,10 @@ function reader(r){
  const info=r.occasion.trim()!==r.kind&&r.occasion!=='待补全文线索'?esc(r.occasion):'';
  const source=r.sources.map(s=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(safe(s.url))}">${esc(s.label==='阅读来源'?'查看发布原文':s.label||'原文来源')}${icon('share',15)}</a>`).join('');
  const navlink=(item,pos)=>item?`<a href="${articleUrl(item)}"><small>${pos}篇</small><span>${esc(item.title)}</span></a>`:'<span></span>';
- const back=r.text?(qs.get('from')==='home'?'home':'library'):original.has(r.id)?'leads':'shelf';
+ const back=r.text?(['home','talks'].includes(qs.get('from'))?qs.get('from'):'library'):original.has(r.id)?'leads':'shelf';
  const returning=Object.fromEntries(['scene','q','topic','school','part','kind','scope','year','sort'].map(k=>[k,qs.get(k)]));
- const backTitle=back==='home'?'文集首页':qs.get('q')?'搜索结果':qs.get('scene')||({library:'文集目录',leads:'待补线索',shelf:'书架'})[back];
+ const backTitle=back==='home'?'文集首页':back==='talks'?'王占宝校长谈教育':qs.get('q')?'搜索结果':qs.get('scene')||({library:'文集目录',leads:'待补线索',shelf:'书架'})[back];
+ const relatedFilm=films.find(f=>f.articles.includes(r.id));
  return `<div class="reader" style="${readerStyles()}">
  <div class="read-tools"><div class="readwrap"><a class="back" href="${url(back,returning)}">${icon('left',18)}${esc(backTitle)}</a>
  <div class="actions">${r.text?`<button data-action="settings" aria-label="阅读设置" title="字号与行距"><span class="aa">Aa</span></button>`:''}
@@ -492,6 +566,7 @@ function reader(r){
  <div id="match-nav" hidden></div>
  <div class="prose" id="text">${text||`<p>${esc(r.summary)}</p>`}</div>
  <div class="source-details"><div class="origin"><span>${esc(r.school)}</span>${r.text?countWords(r).toLocaleString()+" 字":""}</div><div class="row-chips">${r.text?chips(r):''}</div><div class="origin">${source}${pdfLink}</div></div>
+ ${relatedFilm?`<div class="article-film"><span>相关影像</span>${playButton(relatedFilm)}</div>`:''}
  <div class="notes"><div class="labelrow"><label for="note-text">我的笔记</label><span id="note-state">仅在当前浏览器保存</span></div>
  <textarea id="note-text" rows="3" placeholder="记下此刻的想法…">${esc(personal.notes[r.id]||'')}</textarea><div class="actions"><button data-action="note" class="btn solid">保存笔记</button><button class="muted" data-action="edit">编辑个人档案</button></div></div>
  ${isBook?`<nav class="neighbors" aria-label="按文集目录翻页">${navlink(prev,'上一') }${navlink(next,'下一')}</nav>`:''}</article>
@@ -637,7 +712,7 @@ function search(){
  const input=$('input',pop);input.focus();input.select();
  $('#global-search').onsubmit=e=>{e.preventDefault();const q=input.value.trim();pop.close();const dest=url('library',{q});if(dest===location.hash)route();else location.href=dest}
 }
-const chapterRoutes=new Map([['hankai','home'],['edition-notes','about']]);
+const chapterRoutes=new Map([['hankai','home'],['edition-notes','about'],['talks','about']]);
 function chapterTarget(){
  const key=location.hash.slice(1);
  return !artId&&chapterRoutes.has(key)?document.getElementById(key):null;
@@ -669,6 +744,11 @@ function route(){
   const hidePhoto=()=>{const frame=photo.closest('.portrait');frame.hidden=true;const figure=frame.closest('figure');if(figure){figure.hidden=true;figure.parentNode.classList.add('no-photo')}};
   if(photo.complete&&!photo.naturalWidth)hidePhoto();else photo.addEventListener('error',hidePhoto,{once:true});
  }
+ const poster=$('.film-poster img',main);
+ if(poster){
+  const fallback=()=>{poster.parentElement.classList.add('no-poster');poster.hidden=true};
+  if(poster.complete&&!poster.naturalWidth)fallback();else poster.addEventListener('error',fallback,{once:true});
+ }
  if($('#filters')){renderResults();$('#filters').onsubmit=e=>{e.preventDefault();applyFilters()}}
  if($('#import-file'))$('#import-file').onchange=e=>{const f=e.target.files[0];if(f)loadBackup(f);e.target.value=''};
  if(current)activateReader();
@@ -685,6 +765,7 @@ document.addEventListener('change',e=>{
 function handle(action,btn){
  switch(action){
  case 'close':pop.close();break;
+ case 'film':playFilm(Number(btn.dataset.key));break;
  case 'menu':toggleMenu(btn.getAttribute('aria-expanded')!=='true');break;
  case 'search':toggleMenu(false);search();break;
  case 'filters':btn.setAttribute('aria-expanded',$('.filter-line').classList.toggle('expanded'));renderResults();break;
